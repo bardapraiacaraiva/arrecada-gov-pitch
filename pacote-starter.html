@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARRECADA.GOV — Pacote Starter | 3 Produtos para Comecar</title>
+  <style>
+    :root{--bg:#0A0F0D;--bg2:#111916;--bg3:#162019;--text:#E8F0EC;--muted:#8FA89A;--border:#1E3028;--accent:#52B788;--gold:#D4A843;--danger:#E63946;--success:#2EC4B6;--warn:#F4A261;--purple:#7B68EE;--cyan:#00CEC9;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;}
+    nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,15,13,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;}
+    .ni{max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px;}
+    .logo{font-weight:800;font-size:1.3rem;color:var(--accent);}
+    .logo span{color:var(--gold);}
+    nav a{color:var(--muted);text-decoration:none;font-size:.85rem;}
+    .c{max-width:1300px;margin:0 auto;padding:6rem 2rem 4rem;}
+    .sl{color:var(--gold);font-size:.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:.5rem;}
+    h1{font-size:3.2rem;font-weight:900;line-height:1.1;letter-spacing:-1.5px;margin-bottom:1rem;max-width:950px;}
+    .sub{font-size:1.15rem;color:var(--muted);max-width:800px;margin-bottom:3rem;}
+
+    /* Hero stats */
+    .hs{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:5rem;}
+    .hc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-align:center;}
+    .hc .n{font-size:2rem;font-weight:900;line-height:1;margin-bottom:.3rem;}
+    .hc .l{font-size:.75rem;color:var(--muted);}
+
+    /* Product cards */
+    .product{margin-bottom:5rem;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:var(--bg2);}
+    .product-header{padding:3rem;position:relative;overflow:hidden;}
+    .product-header::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;}
+    .p1 .product-header::before{background:linear-gradient(90deg,var(--gold),var(--warn));}
+    .p2 .product-header::before{background:linear-gradient(90deg,var(--accent),var(--cyan));}
+    .p3 .product-header::before{background:linear-gradient(90deg,var(--purple),var(--accent));}
+    .product-header .badge{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:.35rem 1rem;border-radius:99px;margin-bottom:1rem;}
+    .p1 .badge{background:rgba(212,168,67,.15);color:var(--gold);}
+    .p2 .badge{background:rgba(82,183,136,.15);color:var(--accent);}
+    .p3 .badge{background:rgba(123,104,238,.15);color:var(--purple);}
+    .product-header h2{font-size:2rem;font-weight:800;margin-bottom:.5rem;}
+    .product-header .tagline{font-size:1.1rem;color:var(--muted);}
+    .product-body{padding:0 3rem 3rem;}
+
+    /* Metrics row */
+    .mr{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2rem 0;}
+    .mc{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:center;}
+    .mc .v{font-size:1.6rem;font-weight:800;line-height:1;margin-bottom:.25rem;}
+    .mc .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+    /* Section inside product */
+    .ps{margin:2rem 0;}
+    .ps h3{font-size:1.15rem;font-weight:700;color:var(--accent);margin-bottom:1rem;}
+    .ps p,.ps li{font-size:.9rem;color:var(--muted);}
+    .ps ul{padding-left:1.5rem;}
+    .ps li{margin-bottom:.35rem;}
+    .ps li strong{color:var(--text);}
+
+    /* Flow */
+    .flow{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin:1rem 0;font-family:'Cascadia Code','Fira Code',monospace;font-size:.8rem;color:var(--muted);white-space:pre-wrap;line-height:1.6;overflow-x:auto;}
+
+    /* Data box */
+    .db{background:rgba(46,196,182,.06);border:1px solid rgba(46,196,182,.2);border-radius:10px;padding:1.5rem;margin:1.5rem 0;}
+    .db h4{color:var(--success);font-size:.9rem;margin-bottom:.5rem;}
+    .db p{font-size:.85rem;color:var(--muted);}
+    .db strong{color:var(--text);}
+
+    .db2{background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.2);border-radius:10px;padding:1.5rem;margin:1.5rem 0;}
+    .db2 h4{color:var(--gold);font-size:.9rem;margin-bottom:.5rem;}
+    .db2 p{font-size:.85rem;color:var(--muted);}
+
+    .db3{background:rgba(230,57,70,.06);border:1px solid rgba(230,57,70,.2);border-radius:10px;padding:1.5rem;margin:1.5rem 0;}
+    .db3 h4{color:var(--danger);font-size:.9rem;margin-bottom:.5rem;}
+    .db3 p{font-size:.85rem;color:var(--muted);}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;margin:1rem 0;}
+    th{text-align:left;padding:.6rem;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);}
+    td{padding:.6rem;font-size:.85rem;border-bottom:1px solid var(--border);}
+    .v{color:var(--accent);font-weight:600;}
+
+    /* Competitive */
+    .comp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0;}
+    .comp-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1.5rem;}
+    .comp-card h4{font-size:.95rem;margin-bottom:.5rem;}
+    .comp-card .status{font-size:.7rem;font-weight:700;padding:.2rem .6rem;border-radius:4px;display:inline-block;margin-bottom:.75rem;}
+    .comp-card .status.red{background:rgba(230,57,70,.12);color:var(--danger);}
+    .comp-card .status.yellow{background:rgba(244,162,97,.12);color:var(--warn);}
+    .comp-card .status.green{background:rgba(46,196,182,.12);color:var(--success);}
+    .comp-card p{font-size:.8rem;color:var(--muted);}
+
+    /* Revenue section */
+    .rev-box{background:linear-gradient(135deg,rgba(82,183,136,.08),rgba(212,168,67,.08));border:2px solid var(--gold);border-radius:16px;padding:3rem;margin:3rem 0;text-align:center;}
+    .rev-box .big{font-size:4rem;font-weight:900;color:var(--gold);line-height:1;}
+    .rev-box .mid{font-size:1.5rem;color:var(--accent);margin-top:.5rem;}
+    .rev-box .det{font-size:.9rem;color:var(--muted);margin-top:1rem;}
+
+    /* Why these 3 */
+    .why-table{margin:2rem 0;}
+    .why-table td:first-child{font-weight:600;white-space:nowrap;}
+
+    /* Package visual */
+    .pkg{background:var(--bg2);border:2px solid var(--accent);border-radius:20px;padding:3rem;margin:3rem 0;}
+    .pkg h2{text-align:center;font-size:1.8rem;margin-bottom:2rem;}
+    .pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+    .pkg-item{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center;transition:all .3s;}
+    .pkg-item:hover{border-color:var(--accent);transform:translateY(-4px);}
+    .pkg-item .icon{font-size:3rem;margin-bottom:1rem;}
+    .pkg-item h3{font-size:1.1rem;margin-bottom:.5rem;}
+    .pkg-item .rev{font-size:1.5rem;font-weight:800;color:var(--gold);margin:.75rem 0;}
+    .pkg-item .desc{font-size:.8rem;color:var(--muted);}
+    .pkg-item .time{font-size:.7rem;font-weight:600;color:var(--accent);margin-top:.75rem;padding:.3rem .8rem;background:rgba(82,183,136,.1);border-radius:99px;display:inline-block;}
+
+    footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:.8rem;margin-top:2rem;}
+    @media(max-width:900px){.hs,.mr,.comp-grid,.pkg-grid{grid-template-columns:1fr 1fr;} h1{font-size:2rem;}}
+    @media(max-width:600px){.hs,.mr,.comp-grid,.pkg-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<nav><div class="ni"><div class="logo">ARRECADA<span>.GOV</span></div><div style="display:flex;gap:1.5rem;align-items:center"><a href="/" style="color:var(--muted);text-decoration:none;font-size:.85rem">Projeto</a><a href="/receitas-municipais" style="color:var(--muted);text-decoration:none;font-size:.85rem">87+ Receitas</a><a href="/go-to-market" style="color:var(--muted);text-decoration:none;font-size:.85rem">Modelo IMA</a></div></div></nav>
+
+<div class="c">
+
+  <!-- HERO -->
+  <div class="sl">Pacote Starter — 3 Produtos</div>
+  <h1>Tres frentes. Zero concorrencia direta. Resultado em 30 dias.</h1>
+  <p class="sub">Nao competimos com ERPs (Betha, IPM, Elotech). Nao fazemos NFS-e. Nao substituimos ninguem. <strong>Complementamos o que ja existe</strong> com o que ninguem faz: cobrar de verdade, pagar facil, e emitir instantaneo.</p>
+
+  <div class="hs">
+    <div class="hc"><div class="n" style="color:var(--danger)">R$ 500B+</div><div class="l">Divida ativa municipal no Brasil. Menos de 3% recuperada.</div></div>
+    <div class="hc"><div class="n" style="color:var(--warn)">80%</div><div class="l">Municipios com cadastro imobiliario desatualizado</div></div>
+    <div class="hc"><div class="n" style="color:var(--gold)">35%</div><div class="l">Inadimplencia media IPTU nos municipios brasileiros</div></div>
+    <div class="hc"><div class="n" style="color:var(--accent)">3%</div><div class="l">Taxa de recuperacao de divida ativa (media nacional)</div></div>
+    <div class="hc"><div class="n" style="color:var(--success)">90%+</div><div class="l">Brasileiros com PIX. Mas poucos municipios aceitam.</div></div>
+  </div>
+
+  <!-- ═══ PRODUTO 1: DIVIDA ATIVA ═══ -->
+  <div class="product p1">
+    <div class="product-header">
+      <span class="badge">Produto 1 — Maior ROI</span>
+      <h2>Recuperacao de Divida Ativa + Protesto Automatizado</h2>
+      <div class="tagline">O dinheiro ja e devido. So falta cobrar de verdade. Custo zero para o municipio.</div>
+    </div>
+    <div class="product-body">
+
+      <div class="mr">
+        <div class="mc"><div class="v" style="color:var(--gold)">R$ 500B+</div><div class="k">Estoque nacional</div></div>
+        <div class="mc"><div class="v" style="color:var(--danger)">3%</div><div class="k">Recuperacao atual</div></div>
+        <div class="mc"><div class="v" style="color:var(--success)">19-25%</div><div class="k">Recuperacao com protesto</div></div>
+        <div class="mc"><div class="v" style="color:var(--accent)">R$ 0</div><div class="k">Custo para o municipio</div></div>
+      </div>
+
+      <div class="db">
+        <h4>Dados verificados por pesquisa</h4>
+        <p>
+          <strong>CNM:</strong> Estoque de divida ativa municipal estimado em R$ 241B (2015) — hoje ultrapassa R$ 500B.<br>
+          <strong>PGFN 2024:</strong> Divida ativa da Uniao e R$ 2.1 trilhoes. Municipios nao ficam atras proporcionalmente.<br>
+          <strong>Protesto vs Judicial:</strong> Protesto em cartorio recupera <strong>19-25% em 3 meses</strong>. Execucao fiscal recupera <strong>2-5% em 3 anos</strong>.<br>
+          <strong>Prazo de pagamento pos-protesto:</strong> Ate <strong>80% das dividas sao pagas em 3 dias</strong> apos notificacao do cartorio.<br>
+          <strong>Custo:</strong> Zero para a prefeitura — devedor paga as custas do cartorio. Se paga o tributo, municipio recebe 100%.<br>
+          <strong>Salvador:</strong> Modelo com IA de cobranca aumentou receita em <strong>135%</strong>.
+        </p>
+      </div>
+
+      <div class="ps">
+        <h3>Como funciona</h3>
+        <div class="flow">Base de divida ativa (importada do ERP existente: Betha, IPM, qualquer um)
+    │
+    ▼
+FILTRO INTELIGENTE
+├── Exclui: prescrito (>5 anos), isentos, imunes, com acao judicial
+├── Exclui: valor abaixo do minimo legal para protesto
+├── Prioriza: por valor, por idade, por score de probabilidade de pagamento
+│
+    ▼
+COBRANCA ADMINISTRATIVA AUTOMATIZADA (D+1 a D+90)
+├── D+1:  Lembrete amigavel (WhatsApp + email)
+├── D+15: Notificacao formal (SMS + email + push)
+├── D+30: Aviso de inscricao em divida ativa
+├── D+60: Aviso de protesto iminente
+│
+    ▼
+PARCELAMENTO ONLINE (a qualquer momento)
+├── Simulador: 2x a 120x conforme legislacao
+├── Assinatura digital (sem ir ao balcao)
+├── Pagamento da entrada via PIX (instantaneo)
+│
+    ▼
+PROTESTO AUTOMATIZADO (D+90)
+├── Geracao automatica de CDA digital
+├── Envio eletronico ao CRA (Central de Registro de Ativos)
+├── Cartorio notifica o devedor
+├── 80% paga em 3 dias apos notificacao
+│
+    ▼
+PAGAMENTO
+├── PIX: QR Code com valor atualizado (juros + multa + custas)
+├── Boleto: gerado automaticamente
+├── Cartao: parcelamento em ate 12x
+│
+    ▼
+CONCILIACAO + BAIXA AUTOMATICA
+├── Pagamento confirmado → baixa no ERP → cancela protesto
+├── Dashboard real-time de recuperacao
+└── Relatorio mensal para Secretario de Fazenda</div>
+      </div>
+
+      <div class="ps">
+        <h3>Por que ninguem faz isso bem hoje</h3>
+        <ul>
+          <li><strong>ERPs (Betha, IPM, Elotech)</strong> — fazem o lancamento e a contabilidade. Nao fazem cobranca inteligente, nao integram com CRA, nao enviam WhatsApp, nao geram PIX</li>
+          <li><strong>Procuradorias municipais</strong> — sobrecarregadas. Focam em execucao fiscal (cara, lenta, ineficaz). Nao tem sistema de protesto automatizado</li>
+          <li><strong>GOVSEC</strong> — existe mas e early-stage, sem escala</li>
+          <li><strong>Gove</strong> — faz inteligencia municipal generica, nao cobranca operacional</li>
+          <li><strong>Resultado:</strong> menos de 3% do estoque e recuperado. O campo esta aberto.</li>
+        </ul>
+      </div>
+
+      <div class="db2">
+        <h4>Modelo de receita</h4>
+        <p>
+          <strong>Success fee: 5-10%</strong> sobre o valor efetivamente recuperado.<br>
+          Municipio nao paga nada adiantado. So paga se receber.<br><br>
+          Exemplo: municipio 200K hab, estoque R$ 200M, recupera 15% = R$ 30M<br>
+          Fee 8% = <strong style="color:var(--gold)">R$ 2.4M/ano por municipio</strong><br>
+          20 municipios RMC = <strong style="color:var(--gold)">R$ 20-50M/ano</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PRODUTO 2: COBRANCA INTELIGENTE PIX ═══ -->
+  <div class="product p2">
+    <div class="product-header">
+      <span class="badge">Produto 2 — Multiplicador Universal</span>
+      <h2>Cobranca Inteligente Multi-canal + PIX</h2>
+      <div class="tagline">Funciona para TODOS os tributos. Reduz inadimplencia de 35% para 18%. Pagamento em 10 segundos.</div>
+    </div>
+    <div class="product-body">
+
+      <div class="mr">
+        <div class="mc"><div class="v" style="color:var(--danger)">35%</div><div class="k">Inadimplencia media atual</div></div>
+        <div class="mc"><div class="v" style="color:var(--success)">18%</div><div class="k">Meta com cobranca inteligente</div></div>
+        <div class="mc"><div class="v" style="color:var(--gold)">R$0,50</div><div class="k">Custo por cobranca (vs R$10-15 atual)</div></div>
+        <div class="mc"><div class="v" style="color:var(--accent)">10 seg</div><div class="k">Tempo para pagar via PIX</div></div>
+      </div>
+
+      <div class="db3">
+        <h4>O problema real — por que as pessoas nao pagam</h4>
+        <p>
+          Nao e so ma vontade. E <strong>dificuldade de acesso</strong>:<br><br>
+          <strong>40% dos carnes de IPTU</strong> nao chegam ao destinatario (endereco desatualizado, extravio, inquilino nao repassa)<br>
+          <strong>Horario limitado:</strong> guiche so funciona em horario comercial — contribuinte trabalha no mesmo horario<br>
+          <strong>Fila:</strong> 30min a 2h para atendimento presencial<br>
+          <strong>Boleto unico canal:</strong> precisa ir ao banco ou loterica fisicamente<br>
+          <strong>Calculo de juros:</strong> contribuinte nao sabe quanto deve com atualizacao — precisa ir ao balcao perguntar<br>
+          <strong>Parcelamento presencial:</strong> quer parcelar? Volte ao balcao, com documentos, em horario comercial<br><br>
+          <strong style="color:var(--success)">Solucao:</strong> Notificacao no celular + QR Code PIX + parcelamento em 3 cliques = eliminamos TODAS as barreiras.
+        </p>
+      </div>
+
+      <div class="ps">
+        <h3>Stack de notificacao inteligente</h3>
+        <div class="flow">VENCIMENTO DO TRIBUTO
+    │
+    ├── D-7:  Pre-vencimento (push + email)
+    │         "Seu IPTU vence em 7 dias. Pague com desconto."
+    │         [Botao: Pagar agora via PIX]
+    │
+    ├── D-1:  Lembrete urgente (SMS + WhatsApp)
+    │         "IPTU vence amanha. Evite juros."
+    │         [QR Code PIX inline]
+    │
+    ├── D+1:  Atraso (WhatsApp)
+    │         "Seu IPTU venceu. Valor atualizado: R$ X.XXX,XX"
+    │         [Pagar] [Parcelar] [Ver detalhes]
+    │
+    ├── D+15: Cobranca formal (SMS + email)
+    │         "Debito em atraso. Regularize para evitar inscricao em divida ativa."
+    │
+    ├── D+30: Aviso de consequencias (WhatsApp)
+    │         "Ultimo aviso antes de inscricao em divida ativa."
+    │         [Pagar] [Parcelar em ate 60x]
+    │
+    └── D+60: Encaminhamento para Produto 1 (Divida Ativa)
+              Inscricao + protesto automatizado
+
+SEGMENTACAO POR SCORE (IA):
+├── Score A (800-1000): Bom pagador → So lembrete amigavel
+├── Score B (600-799):  Atraso esporadico → Lembrete + incentivo ("pague hoje, ganhe 5%")
+├── Score C (400-599):  Inadimplente recorrente → Cobranca firme + aviso de protesto
+└── Score D (0-399):    Devedor contumaz → Direto para protesto/execucao</div>
+      </div>
+
+      <div class="ps">
+        <h3>Canais de pagamento integrados</h3>
+        <table>
+          <thead><tr><th>Canal</th><th>Compensacao</th><th>Custo</th><th>Penetracao Brasil</th></tr></thead>
+          <tbody>
+            <tr><td><strong>PIX QR Code</strong></td><td class="v">Segundos</td><td>R$ 0,00-0,50</td><td>90%+ adultos (201M+ chaves)</td></tr>
+            <tr><td><strong>PIX Copia e Cola</strong></td><td class="v">Segundos</td><td>R$ 0,00-0,50</td><td>Funciona em qualquer app bancario</td></tr>
+            <tr><td><strong>Boleto hibrido (PIX+codigo)</strong></td><td>D+1</td><td>R$ 2-4,50</td><td>Universal — idosos preferem</td></tr>
+            <tr><td><strong>Cartao credito</strong></td><td>D+30</td><td>MDR 1,5-3,5%</td><td>Parcelamento ate 12x</td></tr>
+            <tr><td><strong>Cartao debito</strong></td><td>D+1</td><td>MDR 0,8-1,5%</td><td>Pagamento avulso</td></tr>
+            <tr><td><strong>Debito automatico</strong></td><td>D+0</td><td>R$ 0,50-1,00</td><td>Cadastro unico, debita todo mes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ps">
+        <h3>Dados globais de referencia</h3>
+        <ul>
+          <li><strong>Estonia:</strong> 98% das declaracoes fiscais online. Tempo medio de preenchimento: 3 minutos. Economia de 2% do PIB/ano com governo digital</li>
+          <li><strong>India UPI:</strong> Processou $3.1 trilhoes em FY2024-25. Eliminou $40B em desperdicio de transferencias. Contribui 3.4% do PIB anualmente</li>
+          <li><strong>UK HMRC:</strong> Primeiro fisco a integrar Open Banking. 43 tipos de impostos pagaveis por transferencia direta. GBP 540M processados via P800</li>
+          <li><strong>Dubai:</strong> 97% das transacoes governamentais sao digitais. DubaiPay cobre 300+ servicos de 80+ entidades</li>
+          <li><strong>Singapura:</strong> PaySG processou $300M+ cumulativos. GovWallet serve 1.3M usuarios</li>
+          <li><strong>IMF:</strong> Digitalizar arrecadacao aumenta receita em ate 3 pontos percentuais do PIB</li>
+        </ul>
+      </div>
+
+      <div class="db2">
+        <h4>Modelo de receita</h4>
+        <p>
+          <strong>Fee transacional: 0.8-1.5%</strong> sobre cada pagamento processado pela plataforma.<br><br>
+          Municipio 200K hab, R$ 250M arrecadados via plataforma/ano<br>
+          Fee 1% = <strong style="color:var(--gold)">R$ 2.5M/ano por municipio</strong><br>
+          20 municipios RMC = <strong style="color:var(--gold)">R$ 30-50M/ano</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PRODUTO 3: CERTIDOES DIGITAIS ═══ -->
+  <div class="product p3">
+    <div class="product-header">
+      <span class="badge">Produto 3 — Porta de Entrada</span>
+      <h2>Certidoes e Documentos Digitais</h2>
+      <div class="tagline">Emissao instantanea com assinatura digital. Elimina filas. Gera emolumentos 24/7. Porta de entrada para os outros produtos.</div>
+    </div>
+    <div class="product-body">
+
+      <div class="mr">
+        <div class="mc"><div class="v" style="color:var(--purple)">29</div><div class="k">Tipos de certidoes digitalizaveis</div></div>
+        <div class="mc"><div class="v" style="color:var(--gold)">R$15-80</div><div class="k">Emolumento por certidao</div></div>
+        <div class="mc"><div class="v" style="color:var(--danger)">85%</div><div class="k">Emitidas presencialmente hoje</div></div>
+        <div class="mc"><div class="v" style="color:var(--accent)">3 seg</div><div class="k">Tempo de emissao digital</div></div>
+      </div>
+
+      <div class="ps">
+        <h3>Jornada atual vs digital</h3>
+        <div class="flow">HOJE (presencial):                          DIGITAL (ARRECADA.GOV):
+─────────────────                          ─────────────────────
+1. Ir a prefeitura                          1. Login (Gov.br ou CPF)
+2. Pegar senha                              2. Selecionar certidao
+3. Esperar 30min-2h                         3. Pagar emolumento via PIX
+4. Pedir no guiche                          4. Download PDF assinado digitalmente
+5. Pagar no caixa (so dinheiro/cartao)
+6. Voltar em 5-15 dias para buscar          Tempo total: 30 segundos
+                                            Disponivel: 24/7/365
+Tempo total: 2-4 horas + dias de espera     Verificacao: QR Code com hash unico
+Horario: seg-sex, 8h-16h                    Validade: ICP-Brasil (Lei 14.063/2020)</div>
+      </div>
+
+      <div class="ps">
+        <h3>Certidoes com maior volume e automacao total</h3>
+        <table>
+          <thead><tr><th>Certidao</th><th>Preco</th><th>Volume</th><th>Como automatiza</th></tr></thead>
+          <tbody>
+            <tr><td><strong>CND — Certidao Negativa de Debitos</strong></td><td>R$ 20-50</td><td class="v">Altissimo</td><td>Consulta automatica na base. Se sem debito → emite. Se com debito → mostra pendencias.</td></tr>
+            <tr><td><strong>Valor Venal</strong></td><td>R$ 20-80</td><td class="v">Alto</td><td>Puxa do cadastro imobiliario. Valor ja existe no sistema.</td></tr>
+            <tr><td><strong>Uso e Ocupacao do Solo</strong></td><td>R$ 30-100</td><td>Medio</td><td>Cruza endereco com mapa de zoneamento (GIS). Resposta automatica.</td></tr>
+            <tr><td><strong>Zoneamento</strong></td><td>R$ 20-60</td><td>Medio</td><td>GIS automatico — zona, parametros urbanisticos, restricoes.</td></tr>
+            <tr><td><strong>2a Via de Guias</strong></td><td>R$ 5-20</td><td class="v">Altissimo</td><td>Reemissao instantanea de qualquer guia com valor atualizado.</td></tr>
+            <tr><td><strong>Numeracao Predial</strong></td><td>R$ 15-40</td><td>Medio</td><td>Consulta cadastral automatica.</td></tr>
+            <tr><td><strong>Habite-se (status)</strong></td><td>R$ 30-80</td><td>Medio</td><td>Consulta de status do processo + emissao se aprovado.</td></tr>
+            <tr><td><strong>Nada Consta / Anuencia</strong></td><td>R$ 15-50</td><td>Medio</td><td>Cruzamento de bases. Se limpo → emite.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ps">
+        <h3>Por que e a porta de entrada perfeita</h3>
+        <ul>
+          <li><strong>Implantacao em 15 dias</strong> — e basicamente um portal web que le a base de dados do ERP existente</li>
+          <li><strong>Zero resistencia politica</strong> — o cidadao quer, o servidor quer (menos fila), o prefeito quer (modernizacao visivel)</li>
+          <li><strong>IMA ja e Autoridade de Registro ICP-Brasil</strong> — pode assinar digitalmente com validade juridica plena</li>
+          <li><strong>Quando o cidadao entra no portal para a certidao, ve os debitos</strong> — e paga. Cross-sell natural para os Produtos 1 e 2</li>
+          <li><strong>Gera dados</strong> — volume de emissoes, tipos mais pedidos, perfil de quem busca. Inteligencia para os outros produtos</li>
+          <li><strong>Custo operacional: quase zero</strong> — e puro software. Margem de 95%+</li>
+        </ul>
+      </div>
+
+      <div class="db2">
+        <h4>Modelo de receita</h4>
+        <p>
+          <strong>Fee por certidao: R$ 1-3</strong> sobre o emolumento pago pelo cidadao.<br>
+          Ou <strong>10-15% do emolumento</strong>.<br><br>
+          Municipio 200K hab, 500 certidoes/dia, 250 dias = 125.000/ano<br>
+          Fee medio R$ 2 = <strong style="color:var(--gold)">R$ 250K/ano por municipio</strong><br>
+          Margem: <strong>95%+</strong> (custo operacional < R$ 0,50/certidao)<br><br>
+          <em>Valor pequeno sozinho, mas e o GANCHO que abre a porta para os R$ 5M+ dos outros 2 produtos.</em>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONCORRENCIA ═══ -->
+  <div style="margin-bottom:4rem;">
+    <div class="sl">Analise Competitiva</div>
+    <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.5rem;">Onde NAO entrar vs Onde atacar</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;">Dados de pesquisa: Betha (850+ municipios), IPM (850+), Elotech (600+), Fiorilli (regional). NFS-e padrao nacional obrigatorio jan/2026. STF proibiu taxa de torres telecom.</p>
+
+    <div class="comp-grid">
+      <div class="comp-card">
+        <span class="status red">NAO ENTRAR</span>
+        <h4>ERP de Gestao Publica</h4>
+        <p>Betha, IPM, Elotech dominam com 2.300+ municipios. Contratos de longo prazo. Custo de troca altissimo. SIAFIC ja forcou migracao. Mercado saturado.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status red">NAO ENTRAR</span>
+        <h4>NFS-e (Nota Fiscal de Servicos)</h4>
+        <p>Padrao nacional ABRASF obrigatorio em jan/2026. Governo federal construiu o sistema. Provedores privados serao espremidos. Mercado em extincao.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status red">NAO ENTRAR</span>
+        <h4>Taxa de Torres Telecom</h4>
+        <p>STF decidiu (RE 776.594, Tema 919): municipios NAO podem criar taxa de fiscalizacao para torres de telecomunicacao. Competencia exclusiva da Uniao. Morto.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status green">ATACAR — Campo aberto</span>
+        <h4>Recuperacao de Divida Ativa</h4>
+        <p>R$ 500B+ parados. 3% de recuperacao. Nenhum player dominante. GOVSEC e early-stage. ERPs nao fazem. Protesto automatizado e inexistente em escala.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status green">ATACAR — Campo aberto</span>
+        <h4>Cobranca Digital PIX</h4>
+        <p>90%+ dos brasileiros tem PIX mas poucos municipios aceitam para tributos. Nenhuma plataforma dominante. ERPs nao fazem cobranca inteligente multi-canal.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status green">ATACAR — Campo aberto</span>
+        <h4>Certidoes Digitais Unificadas</h4>
+        <p>85% ainda presencial. Nenhum portal unificado moderno no mercado. ERPs focam em contabilidade, nao em UX do cidadao. IMA ja tem AR ICP-Brasil.</p>
+      </div>
+    </div>
+
+    <div class="comp-grid" style="margin-top:1rem;">
+      <div class="comp-card">
+        <span class="status yellow">FUTURO — Wave 2</span>
+        <h4>Recadastramento Imobiliario (Drone + IA)</h4>
+        <p>80% dos cadastros desatualizados. Gravatal triplicou IPTU apos recadastrar. Grecia encontrou 52x mais piscinas com drone. CIB obrigatorio 2026. Campo aberto em SaaS.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status yellow">FUTURO — Wave 2</span>
+        <h4>ISS de Plataformas Digitais</h4>
+        <p>Uber, iFood, Airbnb: maioria dos municipios NAO cobra ISS. Salvador e pioneira. Transicao para IBS ate 2033. Janela de 7 anos. Nenhum produto existe.</p>
+      </div>
+      <div class="comp-card">
+        <span class="status yellow">FUTURO — Wave 2</span>
+        <h4>Contribuicao de Melhoria</h4>
+        <p>95% dos municipios nunca cobram. Instrumento constitucional desperdicado. Complexo mas automatizavel. Zero concorrencia. Receita nova pura.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PACOTE CONSOLIDADO ═══ -->
+  <div class="pkg">
+    <div class="sl" style="text-align:center;">Oferta Comercial</div>
+    <h2>Pacote Starter ARRECADA.GOV</h2>
+    <div class="pkg-grid">
+      <div class="pkg-item">
+        <div class="icon">&#128176;</div>
+        <h3>Divida Ativa + Protesto</h3>
+        <div class="rev">R$ 2.4M</div>
+        <div class="desc">por municipio/ano (success fee 8%)<br>Estoque: R$ 500B+ no Brasil<br>Recuperacao: de 3% para 19-25%</div>
+        <div class="time">Implantacao: 30 dias</div>
+      </div>
+      <div class="pkg-item">
+        <div class="icon">&#9889;</div>
+        <h3>Cobranca PIX Multi-canal</h3>
+        <div class="rev">R$ 2.5M</div>
+        <div class="desc">por municipio/ano (fee 1%)<br>Inadimplencia: de 35% para 18%<br>Custo/cobranca: de R$15 para R$0,50</div>
+        <div class="time">Implantacao: 30 dias</div>
+      </div>
+      <div class="pkg-item">
+        <div class="icon">&#128220;</div>
+        <h3>Certidoes Digitais</h3>
+        <div class="rev">R$ 250K</div>
+        <div class="desc">por municipio/ano (fee R$2/und)<br>29 tipos de certidao<br>Emissao: 3 segundos (vs 5-15 dias)</div>
+        <div class="time">Implantacao: 15 dias</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RECEITA TOTAL ═══ -->
+  <div class="rev-box">
+    <div class="sl">Receita Projetada</div>
+    <div class="big">R$ 5.15M</div>
+    <div class="mid">por municipio por ano</div>
+    <div class="det">
+      20 municipios da RMC = <strong>R$ 50-100M/ano</strong><br>
+      Expansao nacional (100 municipios) = <strong>R$ 250-500M/ano</strong><br><br>
+      Implantacao: 30-60 dias por municipio | Investimento inicial: minimo (cloud + PSP + equipe)<br>
+      Concorrencia direta nesta combinacao: <strong>zero</strong>
+    </div>
+  </div>
+
+  <!-- ═══ POR QUE ESTES 3 ═══ -->
+  <div style="margin-bottom:4rem;">
+    <div class="sl">Decisao Estrategica</div>
+    <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:1.5rem;">Por que estes 3 e nao outros</h2>
+    <table class="why-table">
+      <thead>
+        <tr><th>Criterio</th><th>Divida Ativa</th><th>Cobranca PIX</th><th>Certidoes</th><th>ERP (Betha)</th><th>NFS-e</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Barreira entrada</td><td class="v">Baixissima</td><td class="v">Baixa</td><td class="v">Baixissima</td><td>Altissima</td><td>Morto (nacional)</td></tr>
+        <tr><td>Legislacao nova</td><td class="v">Nao</td><td class="v">Nao</td><td class="v">Nao</td><td>Nao</td><td>N/A</td></tr>
+        <tr><td>Concorrencia</td><td class="v">Quase zero</td><td class="v">Baixa</td><td class="v">Quase zero</td><td style="color:var(--danger)">Betha/IPM/Elotech</td><td style="color:var(--danger)">Governo federal</td></tr>
+        <tr><td>Implantacao</td><td class="v">30 dias</td><td class="v">30 dias</td><td class="v">15 dias</td><td>6-12 meses</td><td>N/A</td></tr>
+        <tr><td>Complementa ERP?</td><td class="v">SIM</td><td class="v">SIM</td><td class="v">SIM</td><td style="color:var(--danger)">SUBSTITUI</td><td style="color:var(--danger)">SUBSTITUI</td></tr>
+        <tr><td>Revenue/municipio</td><td class="v">R$ 2.4M</td><td class="v">R$ 2.5M</td><td class="v">R$ 250K</td><td>R$ 200-600K</td><td>—</td></tr>
+        <tr><td>Risco politico</td><td class="v">Baixo</td><td class="v">Zero</td><td class="v">Zero</td><td>Medio</td><td>—</td></tr>
+        <tr><td>Modelo receita</td><td class="v">Success fee</td><td class="v">Transacional</td><td class="v">Por unidade</td><td>Licenca+suporte</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>
+  <p>ARRECADA.GOV — Pacote Starter | 3 Produtos | Via IMA Campinas | Abril 2026</p>
+  <p style="margin-top:.5rem;">Dados: PGFN, CNM, IMF, Estonia X-Road, India UPI, UK HMRC, Barcelona Sentilo, NYC DOF, ABRASF, STF, Betha, IPM</p>
+</footer>
+
+</body>
+</html>

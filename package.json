@@ -1,0 +1,9 @@
+{
+  "name": "arrecada-gov",
+  "version": "1.0.0",
+  "description": "ARRECADA.GOV — Plataforma de Cobranca Digital Municipal",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static site - no build needed'"
+  }
+}

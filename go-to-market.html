@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARRECADA.GOV — Modelo de Negocio via IMA</title>
+  <style>
+    :root { --primary:#1B4332; --accent:#40916C; --accent-light:#52B788; --gold:#D4A843; --bg:#0A0F0D; --bg-card:#111916; --text:#E8F0EC; --text-muted:#8FA89A; --border:#1E3028; --danger:#E63946; --success:#2EC4B6; --warning:#F4A261; --purple:#7B68EE; --cyan:#00CEC9; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    nav { position:fixed; top:0; width:100%; z-index:100; background:rgba(10,15,13,0.95); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); padding:0 2rem; }
+    nav .ni { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:64px; }
+    nav .logo { font-weight:800; font-size:1.3rem; color:var(--accent-light); }
+    nav .logo span { color:var(--gold); }
+    nav a { color:var(--text-muted); text-decoration:none; font-size:0.85rem; }
+    .c { max-width:1200px; margin:0 auto; padding:6rem 2rem 4rem; }
+    .sl { color:var(--gold); font-size:0.75rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; margin-bottom:0.75rem; }
+    .hero { padding-top:2rem; margin-bottom:4rem; }
+    .hero h1 { font-size:3rem; font-weight:800; line-height:1.15; letter-spacing:-1px; margin-bottom:1rem; max-width:900px; }
+    .hero p { font-size:1.15rem; color:var(--text-muted); max-width:800px; }
+    .nb { background:rgba(230,57,70,0.06); border:1px solid rgba(230,57,70,0.25); border-radius:12px; padding:2rem; margin-bottom:2rem; }
+    .nb h2 { font-size:1.2rem; color:var(--danger); margin-bottom:1rem; }
+    .nb ul,.yb ul { list-style:none; padding:0; }
+    .nb li,.yb li { font-size:0.9rem; color:var(--text-muted); padding:0.4rem 0 0.4rem 1.5rem; position:relative; }
+    .nb li::before { content:'✕'; position:absolute; left:0; color:var(--danger); font-weight:700; }
+    .yb { background:rgba(46,196,182,0.06); border:1px solid rgba(46,196,182,0.25); border-radius:12px; padding:2rem; margin-bottom:4rem; }
+    .yb h2 { font-size:1.2rem; color:var(--success); margin-bottom:1rem; }
+    .yb li::before { content:'✓'; position:absolute; left:0; color:var(--success); font-weight:700; }
+    .p { margin-bottom:4rem; padding:2.5rem; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; position:relative; overflow:hidden; }
+    .p::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--accent-light),var(--gold)); }
+    .pn { font-size:4rem; font-weight:900; color:rgba(255,255,255,0.04); position:absolute; top:1rem; right:2rem; }
+    .p h2 { font-size:1.5rem; font-weight:800; margin-bottom:0.3rem; }
+    .po { font-size:0.8rem; color:var(--gold); margin-bottom:1.5rem; }
+    .p h3 { font-size:1.1rem; font-weight:700; margin:1.5rem 0 0.75rem; color:var(--accent-light); }
+    .p p,.p li { font-size:0.92rem; color:var(--text-muted); }
+    .p ul,.p ol { padding-left:1.5rem; }
+    .p li { margin-bottom:0.4rem; }
+    .p li strong { color:var(--text); }
+    .fd { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:1.5rem; margin:1.5rem 0; font-family:'Cascadia Code','Fira Code',monospace; font-size:0.82rem; color:var(--text-muted); white-space:pre-wrap; line-height:1.6; overflow-x:auto; }
+    .hb { background:linear-gradient(135deg,rgba(82,183,136,0.08),rgba(212,168,67,0.08)); border:1px solid var(--accent); border-radius:10px; padding:1.5rem; margin:1.5rem 0; }
+    .hb h4 { color:var(--gold); font-size:0.95rem; margin-bottom:0.75rem; }
+    table { width:100%; border-collapse:collapse; margin:1rem 0; }
+    th { text-align:left; padding:0.6rem; font-size:0.75rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); border-bottom:2px solid var(--border); }
+    td { padding:0.6rem; font-size:0.85rem; border-bottom:1px solid var(--border); }
+    .v { color:var(--accent-light); font-weight:600; }
+    .mv { background:var(--bg-card); border:2px solid var(--gold); border-radius:16px; padding:3rem; margin:2rem 0; text-align:center; }
+    .mv h3 { color:var(--gold); font-size:1.3rem; margin-bottom:2rem; }
+    .mf { display:flex; align-items:center; justify-content:center; gap:0; flex-wrap:wrap; }
+    .mn { background:var(--bg); border:2px solid var(--border); border-radius:12px; padding:1.5rem; min-width:220px; text-align:center; }
+    .mn.a { border-color:var(--accent-light); }
+    .mn.i { border-color:var(--gold); }
+    .mn.g { border-color:var(--purple); }
+    .mn h4 { font-size:1rem; margin-bottom:0.3rem; }
+    .mn p { font-size:0.75rem; color:var(--text-muted); }
+    .ma { font-size:2rem; color:var(--text-muted); padding:0 1rem; }
+    .pt { display:flex; flex-direction:column; gap:1rem; margin:1.5rem 0; }
+    .ps { display:grid; grid-template-columns:80px 1fr; gap:1rem; align-items:start; }
+    .ps .sn { background:rgba(82,183,136,0.1); border:1px solid var(--accent); border-radius:8px; padding:0.5rem; text-align:center; font-weight:800; font-size:1.2rem; color:var(--accent-light); }
+    .ps h4 { font-size:0.95rem; margin-bottom:0.3rem; }
+    .ps p { font-size:0.82rem; }
+    .ag { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; margin:1.5rem 0; }
+    .ac { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:1.25rem; }
+    .ac h4 { font-size:0.95rem; margin-bottom:0.3rem; }
+    .ac p { font-size:0.8rem; color:var(--text-muted); }
+    .ac .at { font-size:0.7rem; font-weight:600; color:var(--gold); margin-bottom:0.5rem; }
+    .fb { background:rgba(212,168,67,0.06); border:1px solid rgba(212,168,67,0.25); border-radius:12px; padding:2rem; margin:2rem 0; }
+    .fb h3 { color:var(--gold); font-size:1.1rem; margin-bottom:1rem; }
+    footer { border-top:1px solid var(--border); padding:2rem; text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:2rem; }
+    @media(max-width:768px) { .hero h1{font-size:2rem;} .mf{flex-direction:column;} .ma{transform:rotate(90deg);} }
+  </style>
+</head>
+<body>
+
+<nav><div class="ni"><div class="logo">ARRECADA<span>.GOV</span></div><div style="display:flex;gap:1.5rem;align-items:center"><a href="/" style="color:var(--muted);text-decoration:none;font-size:.85rem">Projeto</a><a href="/receitas-municipais" style="color:var(--muted);text-decoration:none;font-size:.85rem">87+ Receitas</a><a href="/pacote-starter" style="color:var(--gold);text-decoration:none;font-size:.85rem;font-weight:700">Pacote Starter</a></div></div></nav>
+
+<div class="c">
+
+  <div class="hero">
+    <div class="sl">Modelo de Negocio — Dados Reais Auditados</div>
+    <h1>Consultoria de intermediacao tecnologica para o ecossistema IMA</h1>
+    <p>Levar empresas para serem homologadas na IMA. Apresentar solucoes homologadas aos poderes Executivo, Judiciario e Legislativo. Conectar, otimizar e unificar tecnologias proprias e de terceiros para maximizar resultados.</p>
+  </div>
+
+  <!-- ══ IMA — RAIO-X REAL ══ -->
+  <div class="p">
+    <div class="pn">IMA</div>
+    <div class="sl">Dados Verificados</div>
+    <h2>IMA — Informatica de Municipios Associados S/A</h2>
+    <div class="po">Fonte: ima.sp.gov.br + Prefeitura de Campinas + Correio Popular + LinkedIn</div>
+
+    <h3>Identidade Institucional</h3>
+    <table>
+      <tbody>
+        <tr><td><strong>Razao social</strong></td><td>Informatica de Municipios Associados S/A</td></tr>
+        <tr><td><strong>CNPJ</strong></td><td>48.197.859/0001-69</td></tr>
+        <tr><td><strong>Natureza juridica</strong></td><td>Empresa de economia mista — S/A de capital majoritariamente publico</td></tr>
+        <tr><td><strong>Acionista majoritario</strong></td><td>Prefeitura Municipal de Campinas</td></tr>
+        <tr><td><strong>Fundacao</strong></td><td>9 de Julho de 1976 (49 anos)</td></tr>
+        <tr><td><strong>Sede</strong></td><td>Av. Benedito de Campos, 853 — Jardim do Trevo, Campinas/SP — CEP 13030-100</td></tr>
+        <tr><td><strong>Funcionarios</strong></td><td>~800</td></tr>
+        <tr><td><strong>Sistemas ativos</strong></td><td>200+</td></tr>
+        <tr><td><strong>Faturamento</strong></td><td>R$ 121M (2024) — meta R$ 150M (2025) — busca R$ 50M em novos contratos</td></tr>
+        <tr><td><strong>Infraestrutura</strong></td><td>Sistema Autonomo (AS) de internet com bloco IP proprio</td></tr>
+        <tr><td><strong>Metodologia</strong></td><td>MPSBr (melhores praticas internacionais de desenvolvimento)</td></tr>
+        <tr><td><strong>Plataforma</strong></td><td>Baseada em software livre</td></tr>
+        <tr><td><strong>Certificacao</strong></td><td>Autoridade de Registro (AR) credenciada no ITI para Certificados Digitais ICP-Brasil (desde 2018)</td></tr>
+        <tr><td><strong>Telefone</strong></td><td>(19) 3755-6789</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Missao, Visao e Atuacao</h3>
+    <div class="fd">MISSAO: Oferecer solucoes tecnologicas inovadoras nos setores publico e privado,
+impactando estrategicamente organizacoes e sociedade. Criar solucoes tecnologicas
+para facilitar a vida das pessoas, principalmente nos segmentos de Seguranca,
+Educacao e Saude.
+
+VISAO: Ser referencia nacional na inovacao de servicos publicos atraves da tecnologia.
+
+ATUACAO: Prestacao de servicos em Tecnologia da Informacao e Comunicacao (TIC),
+Cidades Inteligentes e Inovacao com foco em Gestao Publica.
+
+FRENTES DE VENDA: Poderes Executivo, Legislativo e Judiciario em todo o Brasil.
+(Confirmado pelo presidente da IMA em entrevista ao Correio Popular)</div>
+
+    <h3>Portfolio de Solucoes IMA (Verificado)</h3>
+    <div class="ag">
+      <div class="ac">
+        <div class="at">Gestao de Pessoas</div>
+        <h4>RH Prime</h4>
+        <p>Gestao de pessoas completa: conformidade legislativa, eventos funcionais, processos seletivos ate aposentadoria. Regras automatizadas.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Nota Fiscal</div>
+        <h4>Nota Prime</h4>
+        <p>Sistema de Nota Fiscal eletronica municipal. Emissao, controle e fiscalizacao de NFS-e.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Defesa do Consumidor</div>
+        <h4>Procon Digital</h4>
+        <p>Suite de aplicativos para gestao de reclamacoes e denuncias. 100% digital. Ja implantado em Campinas e Sao Jose dos Campos.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Certificacao Digital</div>
+        <h4>Certificado IMA Digital</h4>
+        <p>Autoridade de Registro ICP-Brasil. Emissao de certificados A1/A3 para pessoas fisicas, juridicas e governo. Clientes em todo o Brasil.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Transparencia Legislativa</div>
+        <h4>Emendas Impositivas</h4>
+        <p>Acompanhamento de emendas parlamentares: apresentacao ate pagamento/liquidacao. Integrado ao orcamento municipal. Referencia nacional em transparencia.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Atendimento ao Cidadao</div>
+        <h4>Chatbot IA (WhatsApp 156)</h4>
+        <p>IA no servico 156 via WhatsApp. 11 tipos de atendimento automatizado: Cadastro Unico, CASTRA, Bolsa Familia, alvaras, plantas.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Gestao Publica</div>
+        <h4>Digital Prime</h4>
+        <p>Plataforma de gestao publica digital integrada.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Alimentacao Escolar</div>
+        <h4>Sistema Gales</h4>
+        <p>Inovacao na gestao de merenda escolar. Controle de estoque, cardapio, distribuicao e nutricao.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Prestacao de Contas</div>
+        <h4>Sistema PDC</h4>
+        <p>Prestacao de Contas para Secretarias de Assistencia Social, Educacao e Saude. Integrado com Tribunal de Contas.</p>
+      </div>
+      <div class="ac">
+        <div class="at">Smart City</div>
+        <h4>Cidades Inteligentes</h4>
+        <p>Wi-Fi publico gratuito, monitoramento urbano, sensores IoT, plataforma de dados urbanos. Campinas premiada como cidade mais conectada do Brasil.</p>
+      </div>
+    </div>
+
+    <h3>Acordos de Cooperacao Tecnica (11 acordos desde 2022)</h3>
+    <p>A IMA opera um modelo de <strong>acordos de cooperacao tecnica com grandes fabricantes</strong>. Esses acordos estabelecem as regras para contratacao futura de produtos e servicos atraves de revendedores/distribuidores autorizados. Este e o mecanismo de homologacao.</p>
+
+    <table>
+      <thead><tr><th>Parceiro</th><th>Tipo de Acordo</th><th>Valor/Escala</th><th>O que cobre</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Google Cloud</strong></td><td>Cooperacao tecnica</td><td class="v">R$ 110 milhoes (4 anos)</td><td>2.000+ servicos Google. Via revendedores credenciados por licitacao.</td></tr>
+        <tr><td><strong>Amazon AWS</strong></td><td>Cooperacao tecnica</td><td class="v">R$ 12 milhoes (24 meses)</td><td>Solucoes em nuvem. Treinamentos e certificacoes para equipe IMA.</td></tr>
+        <tr><td><strong>Microsoft</strong></td><td>Cooperacao tecnica</td><td class="v">A definir</td><td>Produtos e servicos Microsoft para orgaos publicos nacionais com vantagens competitivas.</td></tr>
+        <tr><td><strong>Oracle</strong></td><td>Adesao via PRODESP</td><td class="v">A definir</td><td>Banco de dados, cloud, licenciamento.</td></tr>
+        <tr><td><strong>Red Hat</strong></td><td>Cooperacao tecnica</td><td class="v">A definir</td><td>Subscricoes Red Hat (Linux, OpenShift, Ansible).</td></tr>
+        <tr><td colspan="4" style="color:var(--text-muted); font-style:italic;">+ 6 outros acordos nao divulgados publicamente</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Clientes Confirmados Fora de Campinas</h3>
+    <ul>
+      <li><strong>Sao Jose dos Campos</strong> — Procon Digital implantado</li>
+      <li><strong>Governo do Estado de Sao Paulo</strong> — forte interesse em produtos IMA (confirmado pelo presidente)</li>
+      <li><strong>Certificado Digital</strong> — clientes governo em todo o Brasil</li>
+      <li><strong>68o Congresso Estadual de Municipios</strong> — IMA como apoiadora e expositora de solucoes</li>
+    </ul>
+
+    <h3>Contexto Financeiro (2024-2025)</h3>
+    <div class="fb">
+      <h3>Dados do Correio Popular</h3>
+      <ul>
+        <li>Faturamento 2024: <strong>R$ 121 milhoes</strong></li>
+        <li>Meta 2025: <strong>R$ 150 milhoes</strong> (+24%)</li>
+        <li>Necessidade: <strong>R$ 50 milhoes em novos contratos</strong> para atingir a meta</li>
+        <li>Situacao: liquidez negativa, prejuizos acumulados de R$ 15M+ (historico)</li>
+        <li>Estrategia: expandir vendas para Executivo, Legislativo e Judiciario em todo o Brasil</li>
+        <li>Presidente: Elias Tavares</li>
+      </ul>
+      <p style="margin-top:1rem; font-size:0.85rem;"><strong style="color:var(--success);">Oportunidade:</strong> A IMA PRECISA de novos contratos e receita. Uma consultoria que traga empresas homologadas e gere novos negocios esta perfeitamente alinhada com a necessidade estrategica atual da IMA.</p>
+    </div>
+
+    <h3>Dado Relevante: Campinas e Arrecadacao</h3>
+    <div class="hb">
+      <h4>PMDC — Concilia Campinas (Aprovado pela Camara)</h4>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        Campinas aprovou o Plano Municipal de Desjudicializacao de Cobrancas (PMDC-Concilia Campinas).<br>
+        <strong>Meta: aumentar arrecadacao em R$ 120 milhoes/ano</strong> via cobranca administrativa antes de acao judicial.<br>
+        Parcelamento ate 120 meses. Descontos para pagamento a vista. Notificacao, protesto extrajudicial, conciliacao.<br><br>
+        <strong style="color:var(--gold);">Isso confirma que Campinas esta ativamente buscando solucoes de arrecadacao digital — o timing e perfeito.</strong>
+      </p>
+    </div>
+
+    <h3>Dado Relevante: RMC e Arrecadacao</h3>
+    <div class="hb">
+      <h4>9 cidades da RMC estao entre as 100 que mais arrecadam tributos no Brasil</h4>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        A Regiao Metropolitana de Campinas concentra alto poder de arrecadacao. Isso significa: volume alto de transacoes, fees proporcionais, mercado rico para solucoes de otimizacao.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ O QUE SOMOS / NAO SOMOS ══ -->
+  <div class="nb">
+    <h2>O que NAO fazemos</h2>
+    <ul>
+      <li>Nao participamos de licitacao, dispensa ou credenciamento</li>
+      <li>Nao fazemos consultoria de diagnostico, escopo ou preparacao de material</li>
+      <li>Nao vendemos direto para prefeituras, camaras ou tribunais</li>
+      <li>Nao somos ERP de gestao publica</li>
+      <li>Nao competimos com a IMA — somos complementares</li>
+    </ul>
+  </div>
+
+  <div class="yb">
+    <h2>O que SOMOS</h2>
+    <ul>
+      <li>Consultoria de intermediacao tecnologica para o ecossistema IMA</li>
+      <li>Levamos empresas de tecnologia para serem homologadas na IMA (acordos de cooperacao)</li>
+      <li>Apresentamos as solucoes homologadas aos poderes Executivo, Judiciario e Legislativo</li>
+      <li>Conectamos oferta (empresas tech) com demanda (orgaos publicos) atraves do canal IMA</li>
+      <li>Otimizamos os produtos das empresas parceiras para maximizar resultados no setor publico</li>
+      <li>Unificamos tecnologias proprias com as de terceiros numa solucao integrada</li>
+      <li>Atuamos nas 3 frentes de venda direta da IMA: Executivo + Judiciario + Legislativo</li>
+    </ul>
+  </div>
+
+  <!-- ══ MODELO VISUAL ══ -->
+  <div class="mv">
+    <h3>Modelo de Negocio — Dupla Frente</h3>
+    <div class="mf">
+      <div class="mn a">
+        <h4>EMPRESAS TECH</h4>
+        <p>FinTechs, SaaS, IA<br>Precisam vender para governo<br>Nao sabem como entrar</p>
+      </div>
+      <div class="ma">&rarr;</div>
+      <div class="mn" style="border-color:var(--success);">
+        <h4>NOS</h4>
+        <p>Consultoria de intermediacao<br>Homologacao + otimizacao<br>Conexao + venda</p>
+      </div>
+      <div class="ma">&rarr;</div>
+      <div class="mn i">
+        <h4>IMA</h4>
+        <p>Canal de distribuicao<br>Acordo de cooperacao tecnica<br>Selo de homologacao</p>
+      </div>
+      <div class="ma">&rarr;</div>
+      <div class="mn g">
+        <h4>GOVERNO</h4>
+        <p>Executivo: prefeituras, estados<br>Legislativo: camaras, assembleias<br>Judiciario: tribunais, foros</p>
+      </div>
+    </div>
+    <p style="margin-top:2rem; font-size:0.85rem; color:var(--text-muted);">Nos ganhamos na intermediacao. A IMA ganha em novos contratos. As empresas ganham acesso ao mercado publico. O governo ganha solucoes melhores.</p>
+  </div>
+
+  <!-- ══ FRENTE 1: HOMOLOGACAO ══ -->
+  <div class="p">
+    <div class="pn">01</div>
+    <div class="sl">Frente de Atuacao</div>
+    <h2>Levar Empresas para Homologacao na IMA</h2>
+    <div class="po">Como funciona o processo de acordo de cooperacao tecnica</div>
+
+    <p>A IMA opera com <strong>acordos de cooperacao tecnica</strong> — ja fez 11 desde 2022 (Google, AWS, Microsoft, Oracle, Red Hat e outros). Esses acordos permitem que a IMA revenda/distribua os produtos e servicos dessas empresas para orgaos publicos em todo o Brasil. Nosso trabalho e <strong>trazer novas empresas para este ecossistema</strong>.</p>
+
+    <h3>O que Fazemos com Cada Empresa</h3>
+    <div class="pt">
+      <div class="ps">
+        <div class="sn">1</div>
+        <div>
+          <h4>Identificar empresas com potencial para o setor publico</h4>
+          <p>FinTechs de pagamento, empresas de IA, SaaS de gestao, seguranca, analytics, cloud, IoT. Empresas que tem produto bom mas nao conseguem vender para governo.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn">2</div>
+        <div>
+          <h4>Adequar o produto ao mercado publico</h4>
+          <p>Ajustar: LGPD, seguranca, acessibilidade WCAG, integracao com sistemas gov, compliance, documentacao tecnica, pricing para governo. Otimizar para maximizar resultado.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn">3</div>
+        <div>
+          <h4>Preparar para o acordo de cooperacao tecnica com a IMA</h4>
+          <p>Montar proposta de acordo, demonstrar o produto para equipe tecnica IMA, alinhar modelo comercial (revenda, distribuicao, white-label), definir escopo do acordo.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn">4</div>
+        <div>
+          <h4>Articular internamente na IMA</h4>
+          <p>Reunioes com diretoria tecnica e comercial. Apresentacao formal. Negociacao dos termos. Assinatura do acordo de cooperacao tecnica.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn">5</div>
+        <div>
+          <h4>Acompanhar pos-homologacao</h4>
+          <p>Suporte na primeira venda. Treinamento da equipe IMA no produto. Acompanhamento de implantacao. Otimizacao continua.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FRENTE 2: VENDA NOS 3 PODERES ══ -->
+  <div class="p">
+    <div class="pn">02</div>
+    <div class="sl">Frente de Atuacao</div>
+    <h2>Vender Solucoes Homologadas nos 3 Poderes</h2>
+    <div class="po">Executivo + Legislativo + Judiciario — as 3 frentes de venda direta da IMA</div>
+
+    <p>A IMA ja vende para os tres poderes em todo o Brasil — confirmado pelo proprio presidente. Nosso trabalho e <strong>apresentar as solucoes das empresas que homologamos</strong> + as <strong>nossas proprias solucoes</strong> (como a ARRECADA.GOV) para estes orgaos, usando o canal IMA.</p>
+
+    <h3>Poder Executivo</h3>
+    <table>
+      <thead><tr><th>Cliente</th><th>Solucoes Aplicaveis</th><th>Escala</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Prefeituras municipais</strong></td><td>Arrecadacao digital, gestao de pessoas, NFS-e, atendimento cidadao, smart city, Procon</td><td class="v">5.570 municipios no Brasil</td></tr>
+        <tr><td><strong>Governos estaduais</strong></td><td>Plataformas de gestao, certificado digital, analytics, cloud</td><td class="v">27 UFs (Governo SP ja tem forte interesse)</td></tr>
+        <tr><td><strong>Governo federal</strong></td><td>Solucoes de escala nacional via convenio</td><td class="v">Ministerios, autarquias, agencias</td></tr>
+        <tr><td><strong>Autarquias e fundacoes</strong></td><td>Sistemas sob medida, cloud, seguranca</td><td class="v">Centenas de entidades</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Poder Legislativo</h3>
+    <table>
+      <thead><tr><th>Cliente</th><th>Solucoes Aplicaveis</th><th>Escala</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Camaras municipais</strong></td><td>Emendas Impositivas (ja desenvolvido pela IMA), transparencia, gestao parlamentar, votacao digital</td><td class="v">5.570 camaras no Brasil</td></tr>
+        <tr><td><strong>Assembleias legislativas</strong></td><td>Gestao de emendas, transparencia, certificado digital, sistemas de votacao</td><td class="v">27 assembleias</td></tr>
+        <tr><td><strong>Congresso Nacional</strong></td><td>Solucoes de escala via acordo</td><td class="v">Camara + Senado</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Poder Judiciario</h3>
+    <table>
+      <thead><tr><th>Cliente</th><th>Solucoes Aplicaveis</th><th>Escala</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tribunais de Justica</strong></td><td>Certificado digital (IMA ja e AR ICP-Brasil), gestao processual, analytics, IA para triagem</td><td class="v">27 TJs + tribunais superiores</td></tr>
+        <tr><td><strong>Tribunais de Contas</strong></td><td>Prestacao de contas digital (PDC ja existe na IMA), auditoria, analytics</td><td class="v">34 TCs (estaduais + municipais)</td></tr>
+        <tr><td><strong>Ministerios Publicos</strong></td><td>Gestao de procedimentos, certificado digital, analytics</td><td class="v">30 MPs</td></tr>
+        <tr><td><strong>Defensorias Publicas</strong></td><td>Atendimento digital, chatbot, gestao de casos</td><td class="v">27 defensorias</td></tr>
+      </tbody>
+    </table>
+
+    <div class="hb">
+      <h4>Mercado total enderecavel</h4>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        <strong>Executivo:</strong> 5.570 prefeituras + 27 estados + federal = ~5.600 clientes potenciais<br>
+        <strong>Legislativo:</strong> 5.570 camaras + 27 assembleias + Congresso = ~5.600 clientes potenciais<br>
+        <strong>Judiciario:</strong> 27 TJs + 34 TCs + 30 MPs + 27 DPs + superiores = ~130 clientes potenciais<br><br>
+        <strong style="color:var(--gold);">Total: ~11.330 orgaos publicos potenciais em todo o Brasil</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ FRENTE 3: TECNOLOGIA PROPRIA + TERCEIROS ══ -->
+  <div class="p">
+    <div class="pn">03</div>
+    <div class="sl">Frente de Atuacao</div>
+    <h2>Tecnologia Propria Unificada com Terceiros</h2>
+    <div class="po">Conexao + otimizacao para o melhor resultado</div>
+
+    <p>Nao somos apenas intermediarios. Temos <strong>tecnologia propria</strong> (como a ARRECADA.GOV) que se integra e complementa as solucoes de terceiros. O diferencial e a <strong>unificacao</strong>: pegar o melhor de cada empresa parceira e criar uma solucao integrada superior.</p>
+
+    <h3>Exemplo: Stack Unificada para Arrecadacao Municipal</h3>
+    <div class="fd">
+CAMADA               TECNOLOGIA PROPRIA         TECNOLOGIA DE TERCEIROS
+══════════════════════════════════════════════════════════════════════
+Pagamentos           ARRECADA.GOV               + PSP parceiro (Efi, Stone)
+                     (motor de arrecadacao)        homologado via IMA
+
+Cloud                                           + AWS (acordo IMA existente)
+                                                  ou Google Cloud (acordo IMA R$110M)
+
+Certificacao Digital                            + IMA Certificado Digital
+                                                  (AR ICP-Brasil propria)
+
+IA / Chatbot         Motor de scoring ML         + Chatbot IMA (WhatsApp 156)
+                     (inadimplencia)               ja operacional
+
+NFS-e / ISS                                     + Nota Prime (IMA)
+                                                  ja operacional
+
+Gestao RH                                       + RH Prime (IMA)
+                                                  ja operacional
+
+Transparencia                                   + Emendas Impositivas (IMA)
+                                                  referencia nacional
+
+RESULTADO: Solucao completa que nenhuma empresa sozinha consegue entregar.
+Cada peca e best-of-breed. A integracao e o nosso valor.</div>
+
+    <h3>Como Otimizamos os Produtos de Terceiros</h3>
+    <ul>
+      <li><strong>Adequacao regulatoria</strong> — LGPD, Lei de Governo Digital, PCI-DSS, acessibilidade WCAG</li>
+      <li><strong>Integracao tecnica</strong> — APIs, webhooks, SSO Gov.br, formatos CNAB, AUDESP, SIAFEM</li>
+      <li><strong>Localizacao</strong> — adaptar para legislacao brasileira, nomenclatura do setor publico, fluxos burocraticos</li>
+      <li><strong>Empacotamento</strong> — transformar produto tecnico em solucao de negocio com ROI claro para o gestor publico</li>
+      <li><strong>Case de sucesso</strong> — implantar em 1 orgao, medir resultados, usar como referencia para os demais</li>
+    </ul>
+  </div>
+
+  <!-- ══ MODELO DE RECEITA ══ -->
+  <div class="p">
+    <div class="pn">04</div>
+    <div class="sl">Modelo Financeiro</div>
+    <h2>Como Ganhamos Dinheiro</h2>
+
+    <table>
+      <thead><tr><th>Fonte de Receita</th><th>Como funciona</th><th>Estimativa</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Fee de homologacao</strong></td>
+          <td>Empresa paga para ser preparada e levada a IMA para acordo de cooperacao</td>
+          <td class="v">R$ 30-100K por empresa (one-time)</td>
+        </tr>
+        <tr>
+          <td><strong>Comissao sobre vendas</strong></td>
+          <td>% sobre cada contrato fechado via IMA com solucao que nos trouxemos</td>
+          <td class="v">5-15% do contrato</td>
+        </tr>
+        <tr>
+          <td><strong>Retainer mensal</strong></td>
+          <td>Empresa parceira paga mensal para suporte continuo, otimizacao, e acesso ao canal IMA</td>
+          <td class="v">R$ 5-20K/mes por empresa</td>
+        </tr>
+        <tr>
+          <td><strong>Success fee</strong></td>
+          <td>% sobre resultado gerado (ex: receita adicional de arrecadacao)</td>
+          <td class="v">5-10% do incremento</td>
+        </tr>
+        <tr>
+          <td><strong>Tecnologia propria (ARRECADA.GOV)</strong></td>
+          <td>Fee transacional sobre arrecadacao processada pela nossa plataforma via IMA</td>
+          <td class="v">0.5-1.5% por transacao</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="hb">
+      <h4>Projecao conservadora — Ano 1</h4>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        5 empresas homologadas x R$ 50K = <strong>R$ 250K</strong> (fees de homologacao)<br>
+        5 retainers x R$ 10K/mes x 12 = <strong>R$ 600K</strong> (receita recorrente)<br>
+        Comissoes sobre contratos fechados = <strong>R$ 500K-2M</strong> (variavel)<br>
+        ARRECADA.GOV operando em 3 municipios = <strong>R$ 1-3M</strong> (transacional)<br><br>
+        <strong style="color:var(--gold);">Receita Ano 1: R$ 2.35M - 5.85M</strong><br>
+        <strong style="color:var(--gold);">Receita Ano 3 (escala): R$ 15-40M</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ GOVERNANCA ══ -->
+  <div class="p">
+    <div class="pn">05</div>
+    <div class="sl">Compliance</div>
+    <h2>Due Diligence e Governanca</h2>
+
+    <h3>Due Diligence nas Empresas que Trazemos</h3>
+    <ul>
+      <li><strong>Produto real</strong> — so trazemos empresas com produto funcional, nao ideias</li>
+      <li><strong>Idoneidade</strong> — CNPJ regular, certidoes negativas, sem processos relevantes</li>
+      <li><strong>Capacidade tecnica</strong> — equipe para implantar e suportar</li>
+      <li><strong>Seguranca</strong> — LGPD, criptografia, politicas de privacidade</li>
+      <li><strong>Fit com IMA</strong> — o produto complementa (nao compete com) o portfolio existente da IMA</li>
+    </ul>
+
+    <h3>Governanca da Operacao</h3>
+    <ul>
+      <li><strong>Transparencia total com a IMA</strong> — a IMA sabe quem trazemos, por que, e como</li>
+      <li><strong>Contrato com cada empresa parceira</strong> — termos claros de intermediacao, IP, confidencialidade</li>
+      <li><strong>Sem conflito de interesse</strong> — nao representamos empresas concorrentes no mesmo acordo</li>
+      <li><strong>Codigo de etica</strong> — anti-corrupcao, anti-suborno, canal de denuncia</li>
+      <li><strong>Prestacao de contas</strong> — relatorio mensal de atividades para IMA e parceiros</li>
+      <li><strong>PI clara</strong> — tecnologia propria e da nossa empresa. Tecnologia do parceiro e do parceiro. Integracao e compartilhada.</li>
+    </ul>
+  </div>
+
+  <!-- ══ PLANO 90 DIAS ══ -->
+  <div class="p" style="border-color:var(--gold);">
+    <div class="sl">Proximos Passos</div>
+    <h2>Plano de Acao — 90 Dias</h2>
+
+    <div class="pt">
+      <div class="ps">
+        <div class="sn" style="background:rgba(212,168,67,0.15); border-color:var(--gold); color:var(--gold);">S1-2</div>
+        <div>
+          <h4>Constituicao + Posicionamento</h4>
+          <p>Definir modelo societario. CNAE adequado (consultoria em TI + intermediacao). Identidade visual. Proposta de valor clara para a IMA.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn" style="background:rgba(212,168,67,0.15); border-color:var(--gold); color:var(--gold);">S3-4</div>
+        <div>
+          <h4>Primeiro contato com a IMA</h4>
+          <p>Reuniao com diretoria. Apresentar o modelo: "trazemos empresas, geramos novos contratos, voces faturam mais". Alinhar com a meta de R$ 50M em novos contratos que a IMA precisa.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn" style="background:rgba(212,168,67,0.15); border-color:var(--gold); color:var(--gold);">S5-6</div>
+        <div>
+          <h4>Mapear primeiras empresas parceiras</h4>
+          <p>Identificar 3-5 empresas de tecnologia que complementam o portfolio IMA. Areas prioritarias: arrecadacao/pagamentos (nosso), seguranca, analytics, IoT.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn" style="background:rgba(212,168,67,0.15); border-color:var(--gold); color:var(--gold);">S7-8</div>
+        <div>
+          <h4>Adequar e apresentar primeira empresa</h4>
+          <p>Preparar produto, documentacao, proposta de acordo. Apresentar a IMA. Negociar termos do acordo de cooperacao tecnica.</p>
+        </div>
+      </div>
+      <div class="ps">
+        <div class="sn" style="background:rgba(212,168,67,0.15); border-color:var(--gold); color:var(--gold);">S9-12</div>
+        <div>
+          <h4>Primeiro acordo assinado + primeira venda</h4>
+          <p>Acordo de cooperacao tecnica assinado entre empresa parceira e IMA. Primeira apresentacao a um orgao publico (executivo, legislativo ou judiciario). Primeira venda via canal IMA.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Modelo de Negocio — Consultoria de Intermediacao Tecnologica via IMA | Abril 2026</p>
+  <p style="margin-top:0.5rem;">Dados auditados: ima.sp.gov.br | Correio Popular | Prefeitura de Campinas | LinkedIn IMA</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARRECADA.GOV — Plataforma de Cobranca Digital Municipal</title>
+  <style>
+    :root {
+      --primary: #1B4332;
+      --primary-light: #2D6A4F;
+      --accent: #40916C;
+      --accent-light: #52B788;
+      --gold: #D4A843;
+      --gold-light: #E8C96A;
+      --bg: #0A0F0D;
+      --bg-card: #111916;
+      --bg-card-hover: #162019;
+      --text: #E8F0EC;
+      --text-muted: #8FA89A;
+      --border: #1E3028;
+      --danger: #E63946;
+      --success: #2EC4B6;
+      --warning: #F4A261;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(10, 15, 13, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+    }
+    nav .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    nav .logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--accent-light);
+      letter-spacing: -0.5px;
+    }
+    nav .logo span { color: var(--gold); }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent-light); }
+
+    /* ── Sections ── */
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+    .section-label {
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+      letter-spacing: -1px;
+    }
+    .section-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 700px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      padding-top: 80px;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(64, 145, 108, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero .section-title {
+      font-size: 3.8rem;
+      max-width: 900px;
+    }
+    .hero .section-subtitle {
+      font-size: 1.3rem;
+      max-width: 750px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .hero-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.3s;
+    }
+    .hero-stat:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .hero-stat .number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-light);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .hero-stat .number.gold { color: var(--gold); }
+    .hero-stat .number.danger { color: var(--danger); }
+    .hero-stat .number.success { color: var(--success); }
+    .hero-stat .label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Problem Section ── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .problem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      transition: all 0.3s;
+    }
+    .problem-card:hover {
+      border-color: var(--danger);
+      background: var(--bg-card-hover);
+    }
+    .problem-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    .problem-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+    .problem-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ── Comparison Table ── */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+    }
+    .comparison-table th {
+      text-align: left;
+      padding: 1rem 1.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+    }
+    .comparison-table td {
+      padding: 1rem 1.5rem;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .comparison-table tr:hover td {
+      background: var(--bg-card);
+    }
+    .comparison-table .before {
+      color: var(--danger);
+    }
+    .comparison-table .after {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* ── Pillars ── */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    .pillar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .pillar-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+    .pillar-card:nth-child(1)::before { background: var(--accent-light); }
+    .pillar-card:nth-child(2)::before { background: var(--gold); }
+    .pillar-card:nth-child(3)::before { background: var(--success); }
+    .pillar-card:nth-child(4)::before { background: #7B68EE; }
+    .pillar-number {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--border);
+      margin-bottom: 1rem;
+    }
+    .pillar-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .pillar-card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .pillar-card li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.35rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .pillar-card li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.8rem;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── Architecture ── */
+    .arch-visual {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem;
+      margin-top: 2rem;
+    }
+    .arch-layers {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .arch-layer {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      background: rgba(45, 106, 79, 0.05);
+    }
+    .arch-layer-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .arch-items {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .arch-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .arch-item:hover {
+      border-color: var(--accent);
+      color: var(--accent-light);
+    }
+    .arch-item small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 400;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Modules ── */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .module-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+    .module-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+    .module-tag.citizen { background: rgba(82, 183, 136, 0.15); color: var(--accent-light); }
+    .module-tag.admin { background: rgba(212, 168, 67, 0.15); color: var(--gold); }
+    .module-tag.ai { background: rgba(123, 104, 238, 0.15); color: #7B68EE; }
+    .module-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .module-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .module-features {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .module-feat {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    /* ── Payments ── */
+    .payments-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    .payment-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .payment-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .payment-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .payment-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .payment-card .speed {
+      font-size: 0.8rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+    .payment-card .cost {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ── Roadmap ── */
+    .roadmap-timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+    .roadmap-timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent-light), var(--gold), var(--success), #7B68EE, var(--warning), var(--danger));
+    }
+    .roadmap-phase {
+      position: relative;
+      margin-bottom: 2rem;
+      padding: 1.5rem 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+    .roadmap-phase:hover {
+      border-color: var(--accent);
+    }
+    .roadmap-phase::before {
+      content: '';
+      position: absolute;
+      left: -3.55rem;
+      top: 1.8rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      border: 3px solid var(--bg);
+    }
+    .roadmap-phase .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .roadmap-phase .phase-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      background: rgba(82, 183, 136, 0.15);
+      color: var(--accent-light);
+    }
+    .roadmap-phase .phase-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .roadmap-phase h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .roadmap-phase p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .roadmap-phase .deliverables {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+    .roadmap-phase .deliverable {
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    /* ── ROI ── */
+    .roi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .roi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+    }
+    .roi-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      color: var(--gold);
+    }
+    .roi-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .roi-item:last-child { border: none; }
+    .roi-item .value { font-weight: 700; color: var(--accent-light); }
+    .roi-item .value.negative { color: var(--danger); }
+    .roi-highlight {
+      margin-top: 2rem;
+      padding: 2rem;
+      background: linear-gradient(135deg, rgba(82, 183, 136, 0.1), rgba(212, 168, 67, 0.1));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .roi-highlight .big-number {
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .roi-highlight .big-label {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* ── Budget ── */
+    .budget-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .budget-bar {
+      display: grid;
+      grid-template-columns: 180px 1fr 100px;
+      align-items: center;
+      gap: 1rem;
+    }
+    .budget-bar .label { font-size: 0.85rem; color: var(--text-muted); }
+    .budget-bar .bar-track {
+      height: 28px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .budget-bar .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding-left: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: width 1s ease;
+    }
+    .budget-bar .amount {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      text-align: right;
+    }
+
+    /* ── KPIs ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .kpi-card .kpi-from {
+      font-size: 1.5rem;
+      color: var(--danger);
+      font-weight: 700;
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .kpi-card .kpi-arrow { color: var(--text-muted); margin: 0 0.5rem; }
+    .kpi-card .kpi-to {
+      font-size: 2rem;
+      color: var(--success);
+      font-weight: 800;
+    }
+    .kpi-card .kpi-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* ── CTA / Footer ── */
+    .cta-section {
+      text-align: center;
+      padding: 6rem 2rem;
+      position: relative;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(212, 168, 67, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section .section-title { margin: 0 auto 1rem; max-width: 700px; }
+    .cta-btn {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 1rem 3rem;
+      background: linear-gradient(135deg, var(--accent), var(--primary-light));
+      color: white;
+      border-radius: 99px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(82, 183, 136, 0.3);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .hero .section-title { font-size: 2.5rem; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .problem-grid { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .modules-grid { grid-template-columns: 1fr; }
+      .payments-grid { grid-template-columns: repeat(2, 1fr); }
+      .roi-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      nav ul { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">ARRECADA<span>.GOV</span></div>
+      <ul>
+        <li><a href="#problema">Problema</a></li>
+        <li><a href="#solucao">Solucao</a></li>
+        <li><a href="#arquitetura">Arquitetura</a></li>
+        <li><a href="#modulos">Modulos</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#roi">ROI</a></li>
+        <li style="border-left:1px solid #1E3028;padding-left:2rem"><a href="/receitas-municipais">87+ Receitas</a></li>
+        <li><a href="/go-to-market">Modelo IMA</a></li>
+        <li><a href="/pacote-starter" style="color:#D4A843;font-weight:700">Pacote Starter</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="section-label">Projeto Executivo</div>
+    <h1 class="section-title">Cobranca Digital Municipal para a Regiao Metropolitana de Campinas</h1>
+    <p class="section-subtitle">Plataforma SaaS multi-tenant que unifica a arrecadacao de tributos municipais num unico ecossistema digital — PIX, boleto, cartao, IA preditiva e transparencia total.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="number">20</div>
+        <div class="label">Municipios na RMC via IMA</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number gold">3.3M</div>
+        <div class="label">Habitantes abrangidos</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number danger">35%</div>
+        <div class="label">Inadimplencia media atual</div>
+      </div>
+      <div class="hero-stat">
+        <div class="number success">R$ 800M+</div>
+        <div class="label">Receita recuperavel por ano</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problema -->
+  <section id="problema">
+    <div class="section-label">Diagnostico</div>
+    <h2 class="section-title">O problema e imenso. A solucao tambem.</h2>
+    <p class="section-subtitle">Prefeituras brasileiras perdem 30-40% da receita propria por ineficiencia na cobranca de tributos. Custos elevados, canais limitados e ausencia de inteligencia de dados.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">&#128196;</div>
+        <h3>Processos manuais</h3>
+        <p>Impressao de carnes, postagem via Correios, atendimento presencial obrigatorio. Custo de R$ 1.5M-3.3M/ano por municipio so em operacao.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#128179;</div>
+        <h3>Canais limitados</h3>
+        <p>Guiche presencial e boleto bancario como unicos meios de pagamento. Sem PIX, sem cartao, sem debito automatico. Cidadao desiste de pagar.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#128202;</div>
+        <h3>Zero inteligencia de dados</h3>
+        <p>Sem score de inadimplencia, sem segmentacao, sem previsao de arrecadacao. Cobranca generica e ineficaz. Mesma abordagem para todos.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#9203;</div>
+        <h3>Compensacao lenta</h3>
+        <p>3-5 dias uteis para compensar pagamentos. Conciliacao bancaria manual, divergencias constantes, equipe inteira dedicada a conferencia.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#128230;</div>
+        <h3>Divida ativa estagnada</h3>
+        <p>Estoque de R$ 2-5 bilhoes na RMC nao recuperado. Execucao fiscal cara (custo > valor da divida em 70% dos casos). Prescricao silenciosa.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#128679;</div>
+        <h3>Sistemas legados</h3>
+        <p>ERPs fragmentados, nao-interoperaveis entre municipios. Interfaces dos anos 2000. Nenhuma visao consolidada regional via IMA.</p>
+      </div>
+    </div>
+
+    <!-- Comparison -->
+    <table class="comparison-table" style="margin-top: 4rem;">
+      <thead>
+        <tr>
+          <th>Dimensao</th>
+          <th>Antes (Status Quo)</th>
+          <th>Depois (ARRECADA.GOV)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Canais de pagamento</td>
+          <td class="before">Guiche + boleto</td>
+          <td class="after">PIX, cartao, debito, boleto digital, wallet</td>
+        </tr>
+        <tr>
+          <td>Tempo de compensacao</td>
+          <td class="before">3-5 dias uteis</td>
+          <td class="after">Segundos (PIX) a 1 dia</td>
+        </tr>
+        <tr>
+          <td>Custo por cobranca</td>
+          <td class="before">R$ 8-15/unidade</td>
+          <td class="after">R$ 0,50-2,00/unidade</td>
+        </tr>
+        <tr>
+          <td>Inadimplencia</td>
+          <td class="before">30-40%</td>
+          <td class="after">Meta: 15-20%</td>
+        </tr>
+        <tr>
+          <td>Notificacao ao cidadao</td>
+          <td class="before">Carta fisica (15-30 dias)</td>
+          <td class="after">Push, SMS, WhatsApp (instantaneo)</td>
+        </tr>
+        <tr>
+          <td>Conciliacao bancaria</td>
+          <td class="before">Manual (dias)</td>
+          <td class="after">Automatica (real-time)</td>
+        </tr>
+        <tr>
+          <td>Visao gerencial</td>
+          <td class="before">Relatorios manuais</td>
+          <td class="after">Dashboard BI real-time</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Solucao / Pilares -->
+  <section id="solucao">
+    <div class="section-label">Solucao</div>
+    <h2 class="section-title">Quatro pilares para transformar a arrecadacao</h2>
+    <p class="section-subtitle">A ARRECADA.GOV nao e um ERP generico. E uma plataforma focada em maximizar receita municipal com a melhor experiencia para o cidadao.</p>
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-number">01</div>
+        <h3>Arrecadar</h3>
+        <ul>
+          <li>Cobranca multi-canal integrada</li>
+          <li>Parcelamento inteligente online</li>
+          <li>Protesto automatizado de divida ativa</li>
+          <li>Desconto por antecipacao automatizado</li>
+          <li>Recuperacao por faixa de valor</li>
+        </ul>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-number">02</div>
+        <h3>Facilitar</h3>
+        <ul>
+          <li>Portal unico para todos os tributos</li>
+          <li>Pagamento em 3 cliques</li>
+          <li>Certidoes digitais em segundos</li>
+          <li>App mobile com push notifications</li>
+          <li>Chatbot IA para duvidas</li>
+        </ul>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-number">03</div>
+        <h3>Inteligir</h3>
+        <ul>
+          <li>Score de inadimplencia (ML)</li>
+          <li>Segmentacao automatica</li>
+          <li>Previsao de arrecadacao</li>
+          <li>Deteccao de inconsistencias</li>
+          <li>Fiscalizacao inteligente</li>
+        </ul>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-number">04</div>
+        <h3>Transparir</h3>
+        <ul>
+          <li>Dashboard publico real-time</li>
+          <li>Relatorios automaticos TCE-SP</li>
+          <li>Mapa de calor de inadimplencia</li>
+          <li>Benchmarking inter-municipal</li>
+          <li>Portal de transparencia integrado</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Arquitetura -->
+  <section id="arquitetura">
+    <div class="section-label">Tecnologia</div>
+    <h2 class="section-title">Arquitetura de microservicos cloud-native</h2>
+    <p class="section-subtitle">Multi-tenant com isolamento por schema PostgreSQL, Kubernetes para escalabilidade, e gateway de pagamentos abstraido para multiplos PSPs.</p>
+    <div class="arch-visual">
+      <div class="arch-layers">
+        <div class="arch-layer">
+          <div class="arch-layer-label">Camada de Apresentacao</div>
+          <div class="arch-items">
+            <div class="arch-item">Portal Web<small>Next.js 15</small></div>
+            <div class="arch-item">App Mobile<small>React Native / Expo</small></div>
+            <div class="arch-item">Admin Panel<small>Refine + Ant Design</small></div>
+            <div class="arch-item">WhatsApp Bot<small>Business API</small></div>
+            <div class="arch-item">Painel IMA<small>Visao consolidada</small></div>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">Camada de Servicos (Microservicos)</div>
+          <div class="arch-items">
+            <div class="arch-item">Auth Service<small>Gov.br OAuth2</small></div>
+            <div class="arch-item">Tributos Service<small>IPTU, ISS, ITBI, Taxas</small></div>
+            <div class="arch-item">Pagamento Service<small>PIX, Boleto, Cartao</small></div>
+            <div class="arch-item">Notificacao<small>Email, SMS, Push, WhatsApp</small></div>
+            <div class="arch-item">Certidoes<small>CND, CDA digital</small></div>
+            <div class="arch-item">Conciliacao<small>Auto-matching CNAB/PIX</small></div>
+            <div class="arch-item">BI & Analytics<small>Dashboards + ML</small></div>
+            <div class="arch-item">Integracao<small>ERP, SIAFEM, e-CAC</small></div>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">Camada de Dados</div>
+          <div class="arch-items">
+            <div class="arch-item">PostgreSQL 16<small>Banco principal + RLS</small></div>
+            <div class="arch-item">Redis<small>Cache + filas</small></div>
+            <div class="arch-item">Elasticsearch<small>Full-text search</small></div>
+            <div class="arch-item">S3 / MinIO<small>PDFs, certidoes</small></div>
+            <div class="arch-item">ClickHouse<small>Analytics OLAP</small></div>
+          </div>
+        </div>
+        <div class="arch-layer">
+          <div class="arch-layer-label">Infraestrutura</div>
+          <div class="arch-items">
+            <div class="arch-item">Kubernetes<small>EKS / GKE</small></div>
+            <div class="arch-item">Terraform<small>IaC</small></div>
+            <div class="arch-item">GitHub Actions<small>CI/CD</small></div>
+            <div class="arch-item">Grafana + Prometheus<small>Observabilidade</small></div>
+            <div class="arch-item">Cloudflare<small>WAF + DDoS</small></div>
+            <div class="arch-item">HashiCorp Vault<small>Secrets</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modulos -->
+  <section id="modulos">
+    <div class="section-label">Funcionalidades</div>
+    <h2 class="section-title">14 modulos integrados num unico ecossistema</h2>
+    <p class="section-subtitle">Do contribuinte que quer pagar IPTU ao secretario de fazenda que precisa de previsao de arrecadacao — tudo num lugar so.</p>
+    <div class="modules-grid">
+      <div class="module-card">
+        <span class="module-tag citizen">Cidadao</span>
+        <h3>Consulta Unificada de Debitos</h3>
+        <p>Painel "Minha Situacao Fiscal" com todos os tributos, calculo automatico de juros/multa e historico completo.</p>
+        <div class="module-features">
+          <span class="module-feat">Gov.br SSO</span>
+          <span class="module-feat">Filtros</span>
+          <span class="module-feat">Real-time</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag citizen">Cidadao</span>
+        <h3>Pagamento Multi-canal</h3>
+        <p>PIX (QR Code), boleto digital, cartao credito/debito, debito automatico. Pagamento em 3 cliques.</p>
+        <div class="module-features">
+          <span class="module-feat">PIX</span>
+          <span class="module-feat">Boleto</span>
+          <span class="module-feat">Cartao</span>
+          <span class="module-feat">Debito auto</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag citizen">Cidadao</span>
+        <h3>Parcelamento Online</h3>
+        <p>Simulador ate 60x, assinatura digital do acordo, acompanhamento de parcelas, adesao a REFIS/PPI.</p>
+        <div class="module-features">
+          <span class="module-feat">Simulador</span>
+          <span class="module-feat">Assinatura digital</span>
+          <span class="module-feat">REFIS</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag citizen">Cidadao</span>
+        <h3>Certidoes Digitais</h3>
+        <p>CND instantanea, CPEND, Valor Venal. Assinatura ICP-Brasil, verificacao por QR Code, validade juridica plena.</p>
+        <div class="module-features">
+          <span class="module-feat">CND</span>
+          <span class="module-feat">CPEND</span>
+          <span class="module-feat">QR Code</span>
+          <span class="module-feat">ICP-Brasil</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag citizen">Cidadao</span>
+        <h3>IPTU Digital</h3>
+        <p>Carne digital, cota unica com desconto, revisao de valor venal online, isencao/imunidade automatizada.</p>
+        <div class="module-features">
+          <span class="module-feat">Carne digital</span>
+          <span class="module-feat">Desconto</span>
+          <span class="module-feat">GIS</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag citizen">Cidadao</span>
+        <h3>ISS Digital</h3>
+        <p>Calculo por CNAE, integracao NFS-e, guia unificada mensal, MEI simplificado, retencao na fonte.</p>
+        <div class="module-features">
+          <span class="module-feat">NFS-e</span>
+          <span class="module-feat">CNAE</span>
+          <span class="module-feat">MEI</span>
+          <span class="module-feat">Simples</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag admin">Gestor</span>
+        <h3>Cobranca Inteligente</h3>
+        <p>Workflow automatizado D+1 a D+180. Segmentacao por score A/B/C/D. Campanhas de regularizacao.</p>
+        <div class="module-features">
+          <span class="module-feat">Workflow</span>
+          <span class="module-feat">Score</span>
+          <span class="module-feat">Campanhas</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag admin">Gestor</span>
+        <h3>Divida Ativa Digital</h3>
+        <p>Inscricao automatica, CDA digital, protesto via CRA, integracao PJe, analise custo-beneficio por faixa.</p>
+        <div class="module-features">
+          <span class="module-feat">CDA</span>
+          <span class="module-feat">Protesto</span>
+          <span class="module-feat">PJe</span>
+          <span class="module-feat">Prescricao</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag admin">Gestor</span>
+        <h3>Conciliacao Automatizada</h3>
+        <p>Leitura CNAB 240, conciliacao PIX via SPI, auto-matching >97%, dashboard de divergencias.</p>
+        <div class="module-features">
+          <span class="module-feat">CNAB 240</span>
+          <span class="module-feat">SPI</span>
+          <span class="module-feat">Auto-match</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag admin">Gestor</span>
+        <h3>BI & Analytics</h3>
+        <p>Dashboard executivo, mapa de calor, top 100 devedores, relatorios RREO/RGF automaticos para TCE-SP.</p>
+        <div class="module-features">
+          <span class="module-feat">Dashboard</span>
+          <span class="module-feat">Mapas</span>
+          <span class="module-feat">TCE-SP</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag ai">IA</span>
+        <h3>Fiscalizacao Inteligente</h3>
+        <p>Cruzamento NFS-e vs ISS, ITBI vs mercado, satelite vs IPTU. App mobile para fiscal em campo.</p>
+        <div class="module-features">
+          <span class="module-feat">Cruzamento</span>
+          <span class="module-feat">App campo</span>
+          <span class="module-feat">Auto infracao</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <span class="module-tag ai">IA</span>
+        <h3>Previsao & Score ML</h3>
+        <p>Score de inadimplencia 0-1000, previsao de arrecadacao mensal, deteccao de anomalias cadastrais.</p>
+        <div class="module-features">
+          <span class="module-feat">XGBoost</span>
+          <span class="module-feat">Previsao</span>
+          <span class="module-feat">Anomalias</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pagamentos -->
+  <section id="pagamentos">
+    <div class="section-label">Pagamentos</div>
+    <h2 class="section-title">Todos os canais. Uma unica plataforma.</h2>
+    <p class="section-subtitle">Gateway abstrato com adapters para multiplos PSPs. Failover automatico entre provedores.</p>
+    <div class="payments-grid">
+      <div class="payment-card">
+        <div class="payment-icon">&#9889;</div>
+        <h3>PIX</h3>
+        <div class="speed">Compensacao em segundos</div>
+        <div class="cost">Custo: R$ 0,00-0,50/tx</div>
+      </div>
+      <div class="payment-card">
+        <div class="payment-icon">&#128196;</div>
+        <h3>Boleto Digital</h3>
+        <div class="speed">Compensacao D+1</div>
+        <div class="cost">Custo: R$ 2,00-4,50/tx</div>
+      </div>
+      <div class="payment-card">
+        <div class="payment-icon">&#128179;</div>
+        <h3>Cartao Credito</h3>
+        <div class="speed">Ate 12x com juros</div>
+        <div class="cost">MDR: 1,5-3,5%</div>
+      </div>
+      <div class="payment-card">
+        <div class="payment-icon">&#128259;</div>
+        <h3>Debito Automatico</h3>
+        <div class="speed">Automatico mensal</div>
+        <div class="cost">Custo: R$ 0,50-1,00/tx</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section id="roadmap">
+    <div class="section-label">Implementacao</div>
+    <h2 class="section-title">18 meses do zero ao ecossistema completo</h2>
+    <p class="section-subtitle">Abordagem incremental com piloto validado antes da expansao. Cada fase entrega valor real.</p>
+    <div class="roadmap-timeline">
+      <div class="roadmap-phase">
+        <div class="phase-header">
+          <span class="phase-badge">Fase 0</span>
+          <span class="phase-time">Meses 1-3</span>
+        </div>
+        <h3>Fundacao</h3>
+        <p>Levantamento de requisitos, arquitetura, design system, conveniamento bancario, setup de infraestrutura cloud.</p>
+        <div class="deliverables">
+          <span class="deliverable">Requisitos</span>
+          <span class="deliverable">Arquitetura</span>
+          <span class="deliverable">Figma</span>
+          <span class="deliverable">Cloud</span>
+          <span class="deliverable">Contrato PSP</span>
+        </div>
+      </div>
+      <div class="roadmap-phase">
+        <div class="phase-header">
+          <span class="phase-badge">Fase 1</span>
+          <span class="phase-time">Meses 4-6</span>
+        </div>
+        <h3>MVP — Piloto em Campinas</h3>
+        <p>Portal contribuinte com PIX + boleto, painel admin basico, IPTU digital, CND automatica. Primeiros pagamentos reais.</p>
+        <div class="deliverables">
+          <span class="deliverable">Portal web</span>
+          <span class="deliverable">PIX + Boleto</span>
+          <span class="deliverable">IPTU</span>
+          <span class="deliverable">CND</span>
+          <span class="deliverable">Gov.br</span>
+        </div>
+      </div>
+      <div class="roadmap-phase">
+        <div class="phase-header">
+          <span class="phase-badge">Fase 2</span>
+          <span class="phase-time">Meses 7-9</span>
+        </div>
+        <h3>Consolidacao — 5 municipios</h3>
+        <p>ISS + NFS-e, parcelamento online, divida ativa, app mobile, cartao de credito, WhatsApp. Multi-tenancy validado.</p>
+        <div class="deliverables">
+          <span class="deliverable">ISS</span>
+          <span class="deliverable">Parcelamento</span>
+          <span class="deliverable">App mobile</span>
+          <span class="deliverable">Cartao</span>
+          <span class="deliverable">WhatsApp</span>
+        </div>
+      </div>
+      <div class="roadmap-phase">
+        <div class="phase-header">
+          <span class="phase-badge">Fase 3</span>
+          <span class="phase-time">Meses 10-12</span>
+        </div>
+        <h3>Expansao — 20 municipios</h3>
+        <p>Rollout completo com migracao de dados, treinamento presencial, campanha de comunicacao e suporte intensivo 30 dias.</p>
+        <div class="deliverables">
+          <span class="deliverable">Migracao</span>
+          <span class="deliverable">Treinamento</span>
+          <span class="deliverable">Comunicacao</span>
+          <span class="deliverable">Suporte</span>
+        </div>
+      </div>
+      <div class="roadmap-phase">
+        <div class="phase-header">
+          <span class="phase-badge">Fase 4</span>
+          <span class="phase-time">Meses 13-15</span>
+        </div>
+        <h3>Inteligencia — IA & ML</h3>
+        <p>Score de inadimplencia, previsao de arrecadacao, chatbot IA, fiscalizacao inteligente com cruzamento de dados.</p>
+        <div class="deliverables">
+          <span class="deliverable">ML Score</span>
+          <span class="deliverable">Previsao</span>
+          <span class="deliverable">Chatbot</span>
+          <span class="deliverable">Fiscalizacao IA</span>
+        </div>
+      </div>
+      <div class="roadmap-phase">
+        <div class="phase-header">
+          <span class="phase-badge">Fase 5</span>
+          <span class="phase-time">Meses 16-18</span>
+        </div>
+        <h3>Otimizacao + Novas Features</h3>
+        <p>ITBI digital, Open Finance, wallet digital, API publica, protocolo digital, gamificacao para bom pagador.</p>
+        <div class="deliverables">
+          <span class="deliverable">ITBI</span>
+          <span class="deliverable">Open Finance</span>
+          <span class="deliverable">Wallet</span>
+          <span class="deliverable">API publica</span>
+          <span class="deliverable">Gamificacao</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROI -->
+  <section id="roi">
+    <div class="section-label">Retorno</div>
+    <h2 class="section-title">ROI que fala por si</h2>
+    <p class="section-subtitle">Exemplo para um municipio de porte medio (200 mil habitantes). Payback em menos de 30 dias.</p>
+    <div class="roi-grid">
+      <div class="roi-card">
+        <h3>Investimento Anual</h3>
+        <div class="roi-item">
+          <span>Setup (amortizado 3 anos)</span>
+          <span class="value negative">R$ 50.000</span>
+        </div>
+        <div class="roi-item">
+          <span>Mensalidade</span>
+          <span class="value negative">R$ 120.000</span>
+        </div>
+        <div class="roi-item">
+          <span>Taxas transacionais</span>
+          <span class="value negative">R$ 300.000</span>
+        </div>
+        <div class="roi-item" style="border-top: 2px solid var(--border); margin-top: 0.5rem; padding-top: 1rem;">
+          <span><strong>Total investimento</strong></span>
+          <span class="value negative"><strong>R$ 470.000/ano</strong></span>
+        </div>
+      </div>
+      <div class="roi-card">
+        <h3>Retorno Gerado</h3>
+        <div class="roi-item">
+          <span>Economia operacional</span>
+          <span class="value">R$ 1.100.000</span>
+        </div>
+        <div class="roi-item">
+          <span>IPTU adicional (+10%)</span>
+          <span class="value">R$ 5.000.000</span>
+        </div>
+        <div class="roi-item">
+          <span>ISS adicional (+8%)</span>
+          <span class="value">R$ 2.000.000</span>
+        </div>
+        <div class="roi-item">
+          <span>Taxas + divida ativa</span>
+          <span class="value">R$ 1.500.000</span>
+        </div>
+        <div class="roi-item" style="border-top: 2px solid var(--border); margin-top: 0.5rem; padding-top: 1rem;">
+          <span><strong>Total retorno</strong></span>
+          <span class="value"><strong>R$ 9.600.000/ano</strong></span>
+        </div>
+      </div>
+    </div>
+    <div class="roi-highlight">
+      <div class="big-number">1.941%</div>
+      <div class="big-label">ROI estimado por municipio por ano</div>
+    </div>
+
+    <!-- KPIs -->
+    <h3 style="margin-top: 4rem; margin-bottom: 2rem; font-size: 1.3rem;">Metas de transformacao</h3>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-from">35%</span>
+        <span class="kpi-arrow">&rarr;</span>
+        <span class="kpi-to">18%</span>
+        <div class="kpi-label">Inadimplencia IPTU</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-from">R$ 10-15</span>
+        <span class="kpi-arrow">&rarr;</span>
+        <span class="kpi-to">R$ 1</span>
+        <div class="kpi-label">Custo por cobranca</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-from">3-5 dias</span>
+        <span class="kpi-arrow">&rarr;</span>
+        <span class="kpi-to">&lt;1h</span>
+        <div class="kpi-label">Compensacao via PIX</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-from">5%</span>
+        <span class="kpi-arrow">&rarr;</span>
+        <span class="kpi-to">95%</span>
+        <div class="kpi-label">Certidoes digitais</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-from">30min</span>
+        <span class="kpi-arrow">&rarr;</span>
+        <span class="kpi-to">1 min</span>
+        <div class="kpi-label">Tempo para pagar</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-from">0%</span>
+        <span class="kpi-arrow">&rarr;</span>
+        <span class="kpi-to">80%</span>
+        <div class="kpi-label">Arrecadacao digital</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Budget -->
+  <section id="orcamento">
+    <div class="section-label">Investimento</div>
+    <h2 class="section-title">R$ 5.75M em 18 meses</h2>
+    <p class="section-subtitle">TCO de 5 anos: R$ 17.2M — vs. custo atual estimado de R$ 240M. Economia de R$ 222M+ em 5 anos.</p>
+    <div class="budget-bars">
+      <div class="budget-bar">
+        <div class="label">F0 — Fundacao</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 14.8%; background: linear-gradient(90deg, #2D6A4F, #40916C);">3 meses</div>
+        </div>
+        <div class="amount">R$ 850K</div>
+      </div>
+      <div class="budget-bar">
+        <div class="label">F1 — MVP Piloto</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 20.9%; background: linear-gradient(90deg, #40916C, #52B788);">3 meses</div>
+        </div>
+        <div class="amount">R$ 1.2M</div>
+      </div>
+      <div class="budget-bar">
+        <div class="label">F2 — Consolidacao</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 15.7%; background: linear-gradient(90deg, #52B788, #74C69D);">3 meses</div>
+        </div>
+        <div class="amount">R$ 900K</div>
+      </div>
+      <div class="budget-bar">
+        <div class="label">F3 — Expansao</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 26.1%; background: linear-gradient(90deg, #D4A843, #E8C96A);">3 meses</div>
+        </div>
+        <div class="amount">R$ 1.5M</div>
+      </div>
+      <div class="budget-bar">
+        <div class="label">F4 — Inteligencia</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 12.2%; background: linear-gradient(90deg, #7B68EE, #9B89FF);">3 meses</div>
+        </div>
+        <div class="amount">R$ 700K</div>
+      </div>
+      <div class="budget-bar">
+        <div class="label">F5 — Otimizacao</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 10.4%; background: linear-gradient(90deg, #2EC4B6, #55D6CA);">3 meses</div>
+        </div>
+        <div class="amount">R$ 600K</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="section-label">Proximo Passo</div>
+    <h2 class="section-title">Pronto para transformar a arrecadacao da RMC?</h2>
+    <p class="section-subtitle" style="margin: 0 auto 2rem; text-align: center;">Apresentacao ao comite tecnico da IMA &rarr; Validacao de requisitos &rarr; Definicao contratual &rarr; Inicio Fase 0</p>
+    <a href="#" class="cta-btn">Agendar Apresentacao</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>ARRECADA.GOV &mdash; Projeto Executivo elaborado por BARDA Digital Agency | D.A.R.I.O. Orchestrator v1.6 | Abril 2026</p>
+    <p style="margin-top: 0.5rem;">Documento completo disponivel em formato Markdown com 15 secoes, arquitetura detalhada, API specs, e modelo de dados.</p>
+  </footer>
+
+</body>
+</html>

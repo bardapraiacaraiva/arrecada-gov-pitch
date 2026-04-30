@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARRECADA.GOV — Mapa Completo de Receitas Municipais</title>
+  <style>
+    :root {
+      --primary: #1B4332;
+      --accent: #40916C;
+      --accent-light: #52B788;
+      --gold: #D4A843;
+      --gold-light: #E8C96A;
+      --bg: #0A0F0D;
+      --bg-card: #111916;
+      --bg-card-hover: #162019;
+      --text: #E8F0EC;
+      --text-muted: #8FA89A;
+      --border: #1E3028;
+      --danger: #E63946;
+      --success: #2EC4B6;
+      --warning: #F4A261;
+      --purple: #7B68EE;
+      --pink: #E84393;
+      --cyan: #00CEC9;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    nav { position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(10,15,13,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 0 2rem; }
+    nav .nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    nav .logo { font-weight: 800; font-size: 1.3rem; color: var(--accent-light); }
+    nav .logo span { color: var(--gold); }
+    nav .back { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+    nav .back:hover { color: var(--accent-light); }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 6rem 2rem 4rem; }
+
+    .hero { padding-top: 2rem; margin-bottom: 4rem; }
+    .section-label { color: var(--gold); font-size: 0.75rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.75rem; }
+    .hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin-bottom: 1rem; max-width: 900px; }
+    .hero p { font-size: 1.15rem; color: var(--text-muted); max-width: 800px; margin-bottom: 2rem; }
+
+    /* Summary cards */
+    .summary-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 4rem; }
+    .summary-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; }
+    .summary-card .num { font-size: 2.5rem; font-weight: 900; line-height: 1; margin-bottom: 0.3rem; }
+    .summary-card .lab { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Category block */
+    .category { margin-bottom: 4rem; }
+    .cat-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .cat-icon { font-size: 1.8rem; }
+    .cat-title { font-size: 1.8rem; font-weight: 800; }
+    .cat-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 800px; }
+    .cat-legal { font-size: 0.75rem; color: var(--gold); background: rgba(212,168,67,0.08); padding: 0.5rem 1rem; border-radius: 6px; display: inline-block; margin-bottom: 1.5rem; }
+
+    /* Item grid */
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+    .item-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 1.5rem; transition: all 0.2s; position: relative; overflow: hidden; }
+    .item-card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+    .item-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+    .item-card.tax::before { background: var(--accent-light); }
+    .item-card.fee::before { background: var(--gold); }
+    .item-card.contrib::before { background: var(--purple); }
+    .item-card.fine::before { background: var(--danger); }
+    .item-card.doc::before { background: var(--cyan); }
+    .item-card.revenue::before { background: var(--pink); }
+    .item-card.debt::before { background: var(--warning); }
+
+    .item-name { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .item-aka { font-size: 0.75rem; color: var(--accent-light); margin-bottom: 0.5rem; }
+    .item-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.5; }
+
+    .item-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .meta-tag { font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .meta-tag.high { background: rgba(46,196,182,0.12); color: var(--success); }
+    .meta-tag.medium { background: rgba(244,162,97,0.12); color: var(--warning); }
+    .meta-tag.low { background: rgba(143,168,154,0.12); color: var(--text-muted); }
+    .meta-tag.vol { background: rgba(123,104,238,0.12); color: var(--purple); }
+    .meta-tag.digital { background: rgba(82,183,136,0.12); color: var(--accent-light); }
+    .meta-tag.manual { background: rgba(230,57,70,0.12); color: var(--danger); }
+
+    /* Totals table */
+    .totals-table { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+    .totals-table th { text-align: left; padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+    .totals-table td { padding: 0.75rem 1rem; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+    .totals-table tr:hover td { background: var(--bg-card); }
+    .totals-table .cat-col { font-weight: 600; }
+    .totals-table .val { color: var(--accent-light); font-weight: 700; }
+    .totals-table .pct-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.04); overflow: hidden; min-width: 120px; }
+    .totals-table .pct-fill { height: 100%; border-radius: 4px; }
+    .totals-table tfoot td { border-top: 2px solid var(--accent); font-weight: 800; font-size: 1rem; }
+
+    /* Priority matrix */
+    .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+    .matrix-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+    .matrix-card h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .matrix-card ol { padding-left: 1.5rem; }
+    .matrix-card li { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .matrix-card li strong { color: var(--text); }
+
+    footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 4rem; }
+
+    @media (max-width: 900px) {
+      .summary-row { grid-template-columns: repeat(2, 1fr); }
+      .items-grid { grid-template-columns: 1fr; }
+      .matrix { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">ARRECADA<span>.GOV</span></div>
+    <div style="display:flex;gap:1.5rem;align-items:center">
+      <a class="back" href="/">Projeto</a>
+      <a class="back" href="/go-to-market">Modelo IMA</a>
+      <a class="back" href="/pacote-starter" style="color:#D4A843;font-weight:700">Pacote Starter</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="section-label">Inventario Exaustivo</div>
+    <h1>Universo completo de receitas municipais digitalizaveis</h1>
+    <p>Muito alem do IPTU. Sao <strong>87+ tipos de receita</strong> que um municipio brasileiro pode cobrar, e a maioria esta sendo ignorada ou cobrada de forma ineficiente. Este mapa e o motor de receita da ARRECADA.GOV.</p>
+  </div>
+
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="num" style="color: var(--accent-light)">3</div>
+      <div class="lab">Impostos municipais</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" style="color: var(--gold)">32</div>
+      <div class="lab">Taxas e emolumentos</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" style="color: var(--purple)">5</div>
+      <div class="lab">Contribuicoes</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" style="color: var(--danger)">18</div>
+      <div class="lab">Multas e penalidades</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" style="color: var(--cyan)">29</div>
+      <div class="lab">Documentos e certidoes</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 1: IMPOSTOS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#127970;</span>
+      <h2 class="cat-title">1. Impostos Municipais</h2>
+    </div>
+    <p class="cat-desc">Os 3 impostos de competencia exclusiva municipal (CF/88, Art. 156). Representam 60-75% da receita propria. Sao o nucleo do sistema, mas a maioria dos municipios so digitaliza parcialmente o IPTU.</p>
+    <div class="cat-legal">Base legal: CF/88 Art. 156 + CTN Arts. 32-42 + Codigo Tributario Municipal</div>
+
+    <div class="items-grid">
+      <div class="item-card tax">
+        <div class="item-name">IPTU — Imposto Predial e Territorial Urbano</div>
+        <div class="item-aka">CTN Art. 32-34 | Fato gerador: propriedade de imovel urbano</div>
+        <div class="item-desc">O mais conhecido. Mas a plataforma pode ir muito alem do carne: desconto cota unica online, IPTU progressivo no tempo (imoveis ociosos), revisao de valor venal digital, isencao automatizada, desmembramento/unificacao de lancamentos.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">~40% da receita propria</span>
+          <span class="meta-tag digital">Parcialmente digital</span>
+        </div>
+      </div>
+
+      <div class="item-card tax">
+        <div class="item-name">ISS/ISSQN — Imposto sobre Servicos</div>
+        <div class="item-aka">LC 116/2003 | Fato gerador: prestacao de servicos (lista anexa)</div>
+        <div class="item-desc">Segundo maior imposto. A plataforma pode: integrar NFS-e para calculo automatico, cruzar NFS-e vs ISS declarado (detectar sonegacao), guia unificada mensal, retencao na fonte pelo tomador, regimes especiais (MEI, Simples, sociedades uniprofissionais), fiscalizacao de plataformas digitais (Uber, iFood, Airbnb).</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">~25-35% da receita propria</span>
+          <span class="meta-tag manual">Subnotificacao 20-30%</span>
+        </div>
+      </div>
+
+      <div class="item-card tax">
+        <div class="item-name">ITBI — Imposto sobre Transmissao de Bens Imoveis</div>
+        <div class="item-aka">CTN Art. 35-42 | Fato gerador: compra e venda de imovel</div>
+        <div class="item-desc">Transacao unica por imovel. A plataforma pode: emissao online da guia (hoje leva 15-45 dias em muitos municipios), calculo automatico sobre valor venal ou valor de transacao (o maior), cruzamento com cartorio para detectar sub-declaracao, integracao com sistema registral, avaliacao automatizada por IA (comparaveis de mercado).</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">~5-10% da receita propria</span>
+          <span class="meta-tag manual">Processo 90% manual</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 2: TAXAS DE PODER DE POLICIA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#128722;</span>
+      <h2 class="cat-title">2. Taxas de Poder de Policia</h2>
+    </div>
+    <p class="cat-desc">Cobradas pelo exercicio do poder de policia administrativa — fiscalizar, autorizar, licenciar. Sao as mais subutilizadas: muitos municipios nem cobram, ou cobram valor irrisorio desatualizado. Potencial enorme de receita "escondida".</p>
+    <div class="cat-legal">Base legal: CTN Art. 77-79 + Codigo Tributario Municipal + legislacao setorial</div>
+
+    <div class="items-grid">
+      <div class="item-card fee">
+        <div class="item-name">TLF — Taxa de Licenca de Funcionamento (Alvara)</div>
+        <div class="item-aka">Alvara de funcionamento anual</div>
+        <div class="item-desc">Toda empresa precisa. Renovacao anual. Plataforma pode: renovacao online automatica, calculo por atividade CNAE + area do estabelecimento, bloqueio automatico se irregular, integracao com Receita Federal (CNPJ) para detectar empresas sem alvara.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Volume: todas as empresas do municipio</span>
+          <span class="meta-tag manual">80% ainda presencial</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TLE — Taxa de Licenca para Estabelecimento</div>
+        <div class="item-aka">Abertura / alteracao / encerramento</div>
+        <div class="item-desc">Cobrada na abertura, mudanca de endereco, alteracao de atividade ou encerramento. One-time por evento. Integracao com REDESIM para desburocratizar.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag digital">Integravel com REDESIM</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TLVS — Taxa de Vigilancia Sanitaria</div>
+        <div class="item-aka">VISA municipal</div>
+        <div class="item-desc">Obrigatoria para: restaurantes, bares, padarias, farmacias, clinicas, laboratorios, saloes de beleza, academias, hoteis, creches, piscinas publicas. Renovacao anual. Plataforma pode vincular ao alvara — sem VISA paga, sem alvara renovado.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Milhares de estabelecimentos</span>
+          <span class="meta-tag manual">Cobranca fragmentada</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TLFA — Taxa de Licenca Ambiental Municipal</div>
+        <div class="item-aka">Licenciamento ambiental simplificado</div>
+        <div class="item-desc">Atividades de impacto local: postos de gasolina, lava-jatos, oficinas, industrias pequenas, mineracao, suinocultura, avicultura. Licenca previa + instalacao + operacao. Renovacao periodica.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">Processo lento (meses)</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TLP — Taxa de Licenca de Publicidade</div>
+        <div class="item-aka">Propaganda, placas, outdoors, paineis, luminosos, faixas</div>
+        <div class="item-desc">Toda publicidade visivel do logradouro publico. Cobrada por m2 ou unidade. Plataforma pode: cadastro online de anuncios, renovacao anual automatica, fiscalizacao por imagem (IA detecta anuncios sem licenca via Street View/drone).</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">90% nao cobrado</span>
+          <span class="meta-tag digital">IA pode detectar irregulares</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TLO — Taxa de Licenca para Obras</div>
+        <div class="item-aka">Alvara de construcao</div>
+        <div class="item-desc">Construcao, reforma, demolicao, muros, piscinas. Cobrada por m2 de area construida. Plataforma pode: pedido online com upload de projeto, calculo automatico, vinculacao ao Habite-se, deteccao de obras sem alvara (via imagem satelite).</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Vinculado ao mercado imobiliario</span>
+          <span class="meta-tag manual">Processo 100% presencial</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TLE — Taxa de Licenca para Eventos</div>
+        <div class="item-aka">Shows, festas, feiras, congressos, eventos esportivos</div>
+        <div class="item-desc">Obrigatoria para qualquer evento com publico. Valor por tipo/porte. Pode integrar: Corpo de Bombeiros, Policia Militar, Vigilancia Sanitaria, Meio Ambiente. Plataforma unifica todas as aprovacoes num unico pedido.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">Multi-orgao, muito burocracia</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TCA — Taxa de Comercio Ambulante</div>
+        <div class="item-aka">Autorizacao para ambulantes, feirantes, food trucks</div>
+        <div class="item-desc">Licenca por ponto/periodo. App mobile para fiscal verificar licenca. QR Code no ponto de venda. Renovacao mensal/anual online.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA BAIXA unitaria</span>
+          <span class="meta-tag vol">Alto volume em cidades grandes</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TFT — Taxa de Fiscalizacao de Transporte</div>
+        <div class="item-aka">Taxis, moto-taxi, transporte escolar, fretamento, app</div>
+        <div class="item-desc">Licenciamento e fiscalizacao de transporte municipal. Inclui: vistoria veicular, alvara de motorista, autorizacao de veiculo. Plataforma pode integrar com DETRAN para validacao automatica.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">Vistoria presencial obrigatoria</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TFAE — Taxa de Funcionamento em Horario Especial</div>
+        <div class="item-aka">Funcionamento noturno, domingos, feriados</div>
+        <div class="item-desc">Autorizacao para funcionar fora do horario comercial padrao. Bares, casas noturnas, conveniencias 24h, postos de gasolina. Cobrada anualmente ou por periodo.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA MEDIA</span>
+          <span class="meta-tag manual">Muitos nao cobram</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TFOSP — Taxa de Ocupacao de Solo Publico</div>
+        <div class="item-aka">Calcadas, mesas externas, bancas, quiosques, torres</div>
+        <div class="item-desc">Qualquer uso privado de espaco publico: mesas de restaurante na calcada, bancas de jornal, quiosques, torres de telefonia, postes de publicidade, feiras, estruturas temporarias. Cobrada por m2/mes ou m2/ano.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Torres telecom: R$ 5-15K/ano cada</span>
+          <span class="meta-tag manual">Subexplorada na maioria</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TOSS — Taxa de Ocupacao de Subsolo</div>
+        <div class="item-aka">Dutos, cabos, fibra optica, galerias</div>
+        <div class="item-desc">Empresas de telecomunicacao, energia, gas que passam infraestrutura pelo subsolo municipal. Cobrada por metro linear. Fonte de receita significativa em cidades com infraestrutura densa.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Telecom paga muito por metro</span>
+          <span class="meta-tag manual">Maioria nao cobra</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TPUM — Taxa de Uso de Mobiliario Urbano</div>
+        <div class="item-aka">Pontos de onibus, abrigos, relogios, totens</div>
+        <div class="item-desc">Concessao de uso de mobiliario urbano para publicidade ou servicos. Pode ser licitado como concessao com taxa anual.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag digital">Passivel de licitacao digital</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TVP — Taxa de Vistoria de Posturas</div>
+        <div class="item-aka">Conformidade com codigo de posturas municipal</div>
+        <div class="item-desc">Vistoria de conformidade: calcadas, muros, fachadas, limpeza de terreno, barulho, horario de funcionamento. Cobrada por vistoria. Multa se irregular.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA BAIXA</span>
+          <span class="meta-tag digital">App de fiscalizacao</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TVM — Taxa de Vistoria de Seguranca (Bombeiros)</div>
+        <div class="item-aka">AVCB — Auto de Vistoria do Corpo de Bombeiros</div>
+        <div class="item-desc">Embora o AVCB seja estadual (Bombeiros), muitos municipios cobram taxa municipal complementar para analise de projetos de prevencao contra incendio. Vinculavel ao Habite-se.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">Integracao com Bombeiros</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 3: TAXAS DE SERVICO PUBLICO -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#128694;</span>
+      <h2 class="cat-title">3. Taxas de Servico Publico</h2>
+    </div>
+    <p class="cat-desc">Cobradas pela prestacao efetiva ou potencial de servicos publicos ao contribuinte. Diferem das taxas de policia porque nao envolvem fiscalizacao, mas sim prestacao de servico.</p>
+    <div class="cat-legal">Base legal: CTN Art. 77 + Codigo Tributario Municipal</div>
+
+    <div class="items-grid">
+      <div class="item-card fee">
+        <div class="item-name">TRSD — Taxa de Coleta de Residuos Solidos (Lixo)</div>
+        <div class="item-aka">Taxa de lixo domiciliar e comercial</div>
+        <div class="item-desc">Uma das taxas mais cobradas. Pode ser lancada junto com IPTU ou separadamente. Plataforma pode: diferenciar residencial/comercial/industrial, cobrar por volume estimado, oferecer desconto para reciclagem comprovada.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Todos os imoveis do municipio</span>
+          <span class="meta-tag digital">Lancamento junto ao IPTU</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TCM — Taxa de Servicos de Cemiterio</div>
+        <div class="item-aka">Sepultamento, exumacao, perpetuidade, manutencao, ossario</div>
+        <div class="item-desc">Inclui: sepultamento (R$ 200-800), exumacao (R$ 150-500), concessao de jazigo (R$ 500-5.000), taxa de perpetuidade (R$ 2.000-15.000), taxa de manutencao anual (R$ 50-300), construcao de carneira/tumulo, transferencia de concessao.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">100% presencial na maioria</span>
+          <span class="meta-tag digital">Totalmente digitalizavel</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TMA — Taxa de Mercados e Abatedouros</div>
+        <div class="item-aka">Box, bancas, uso de abatedouro municipal</div>
+        <div class="item-desc">Ocupacao de box em mercados municipais (mensal). Uso de abatedouro municipal (por cabeca abatida). Feiras livres (por banca/dia). Receita estavel e previsivel.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag vol">Recorrente mensal</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TER — Taxa de Estacionamento Rotativo (Zona Azul)</div>
+        <div class="item-aka">Parquimetro, app de estacionamento</div>
+        <div class="item-desc">Receita significativa em centros urbanos. Plataforma pode operar como app de pagamento (PIX), eliminar parquimetros fisicos, fiscalizacao por camera/sensor, multa automatica.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">Milhares de transacoes/dia</span>
+          <span class="meta-tag digital">App mobile ideal</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TEX — Taxa de Expediente</div>
+        <div class="item-aka">Servicos administrativos, protocolos, despachos</div>
+        <div class="item-desc">Cobrada por qualquer requerimento que gere trabalho administrativo: abertura de processo, pedido de informacao, recurso administrativo, desarquivamento. Valor baixo mas volume altissimo.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA BAIXA unitaria</span>
+          <span class="meta-tag vol">Volume: centenas/dia</span>
+          <span class="meta-tag digital">100% digitalizavel</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TAE — Taxa de Apreensao e Deposito</div>
+        <div class="item-aka">Mercadorias apreendidas, veiculos, animais</div>
+        <div class="item-desc">Comercio irregular, veiculos abandonados, animais soltos. Taxa diaria de deposito + taxa de libertacao/devolucao. App para fiscal registrar apreensao e gerar guia instantanea.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA BAIXA</span>
+          <span class="meta-tag digital">App de campo</span>
+        </div>
+      </div>
+
+      <div class="item-card fee">
+        <div class="item-name">TRE — Taxa de Remocao Especial</div>
+        <div class="item-aka">Entulho, podas, residuos volumosos</div>
+        <div class="item-desc">Servico de coleta especial sob demanda. Plataforma pode: agendamento online, pagamento antecipado via PIX, roteirizacao de coleta, feedback de conclusao.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA BAIXA</span>
+          <span class="meta-tag digital">Agendamento online</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 4: CONTRIBUICOES -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#128161;</span>
+      <h2 class="cat-title">4. Contribuicoes Municipais</h2>
+    </div>
+    <p class="cat-desc">Tributos vinculados a uma finalidade especifica. A COSIP sozinha pode representar 3-5% da receita municipal — e e frequentemente subdimensionada.</p>
+    <div class="cat-legal">Base legal: CF/88 Art. 149-A + CTN Art. 81-82</div>
+
+    <div class="items-grid">
+      <div class="item-card contrib">
+        <div class="item-name">COSIP/CIP — Contribuicao para Iluminacao Publica</div>
+        <div class="item-aka">CF/88 Art. 149-A | Cobrada na conta de energia</div>
+        <div class="item-desc">Cobrada via fatura de energia (convenio com concessionaria). Plataforma pode: gestao do convenio, dashboard de arrecadacao vs custo de iluminacao, modernizacao para LED (economia de energia = mais receita liquida), mapa de postes/luminarias, gestao de manutencao.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">3-5% da receita municipal</span>
+          <span class="meta-tag digital">Ja cobrada automaticamente</span>
+        </div>
+      </div>
+
+      <div class="item-card contrib">
+        <div class="item-name">CM — Contribuicao de Melhoria</div>
+        <div class="item-aka">CTN Art. 81-82 | Valorizacao por obra publica</div>
+        <div class="item-desc">Cobrada quando obra publica valoriza imoveis (asfalto, calcamento, praca, iluminacao, esgoto). EXTREMAMENTE SUBUTILIZADA — 95% dos municipios nunca cobram. Plataforma pode: calculo automatico de valorizacao (antes/depois), rateio proporcional por testada, lancamento em lote pos-obra, parcelamento longo.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">POTENCIAL ENORME</span>
+          <span class="meta-tag manual">95% dos municipios nao cobram</span>
+          <span class="meta-tag digital">Oportunidade de receita nova</span>
+        </div>
+      </div>
+
+      <div class="item-card contrib">
+        <div class="item-name">RPPS — Contribuicao Previdenciaria Municipal</div>
+        <div class="item-aka">Regime Proprio de Previdencia Social</div>
+        <div class="item-desc">Servidores municipais contribuem para o RPPS. Plataforma pode: calculo automatico, integracao com folha de pagamento, portal do servidor com extrato previdenciario, simulacao de aposentadoria.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag vol">% sobre toda folha municipal</span>
+          <span class="meta-tag digital">Integracao com RH</span>
+        </div>
+      </div>
+
+      <div class="item-card contrib">
+        <div class="item-name">CIDE Local — Contrib. Intervencao Dominio Economico</div>
+        <div class="item-aka">Quando autorizada por legislacao especifica</div>
+        <div class="item-desc">Alguns municipios instituem contribuicoes para fundos especificos: fundo de turismo, fundo de desenvolvimento urbano, fundo de habitacao. Precisa de lei especifica. Plataforma pode gerir a arrecadacao vinculada.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA VARIAVEL</span>
+          <span class="meta-tag manual">Depende de legislacao</span>
+        </div>
+      </div>
+
+      <div class="item-card contrib">
+        <div class="item-name">Outorga Onerosa — Direito de Construir</div>
+        <div class="item-aka">Estatuto da Cidade, Art. 28-31</div>
+        <div class="item-desc">Pagamento para construir acima do coeficiente basico de aproveitamento. Receita vinculada ao fundo de desenvolvimento urbano. Valor pode ser altissimo em zonas nobres. Plataforma pode: simulacao online, calculo automatico, vinculacao ao alvara de obra.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA (zonas nobres)</span>
+          <span class="meta-tag manual">Calculo complexo, pouco cobrado</span>
+          <span class="meta-tag digital">Simulador online</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 5: MULTAS E PENALIDADES -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#9888;&#65039;</span>
+      <h2 class="cat-title">5. Multas e Penalidades</h2>
+    </div>
+    <p class="cat-desc">Receita punitiva por infrações. Nao e o objetivo principal, mas a cobranca eficiente de multas melhora a conformidade e gera receita significativa. Muitas multas nunca sao cobradas por falta de sistema.</p>
+    <div class="cat-legal">Base legal: legislacao setorial + Codigo de Posturas + CTM</div>
+
+    <div class="items-grid">
+      <div class="item-card fine">
+        <div class="item-name">Multas de Transito</div>
+        <div class="item-aka">CTB | Se municipio for agente de transito (integrado ao SNT)</div>
+        <div class="item-desc">Municipio precisa ser agente de transito. Multas por: velocidade, estacionamento irregular, semaforo, faixa de pedestre, ciclovia. Receita altissima. Plataforma pode: consulta e pagamento online, recurso digital, parcelamento, integracao com DETRAN.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTISSIMA</span>
+          <span class="meta-tag vol">Milhoes/ano em cidades medias</span>
+          <span class="meta-tag digital">Ja parcialmente digital</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas de Postura</div>
+        <div class="item-aka">Codigo de Posturas Municipal</div>
+        <div class="item-desc">Calcada danificada, terreno sujo, barulho excessivo, construcao irregular, ocupacao irregular de calcada, deposito irregular de lixo, fachada degradada. Auto de infracao digital via app.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag manual">Muitas nao cobradas</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas Ambientais</div>
+        <div class="item-aka">Codigo Ambiental Municipal</div>
+        <div class="item-desc">Poluicao, desmatamento irregular, queimadas, descarte irregular de residuos, construcao em APP. Valores altos (R$ 1.000 a R$ 1.000.000). Fiscalizacao por drone + denuncia digital.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA por infracao</span>
+          <span class="meta-tag digital">Drone + denuncia online</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas de Vigilancia Sanitaria</div>
+        <div class="item-aka">Codigo Sanitario Municipal</div>
+        <div class="item-desc">Infrações em alimentos, higiene, medicamentos, cosmeticos. Auto de infracao, interdicao, apreensao. Plataforma: auto digital, notificacao, prazo de defesa, recurso online.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag digital">Processo administrativo digital</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas de Edificacao</div>
+        <div class="item-aka">Codigo de Obras Municipal</div>
+        <div class="item-desc">Obra sem alvara, desconformidade com projeto aprovado, invasao de recuo, excesso de gabarito. Embargo + multa diaria ate regularizacao. Valores progressivos.</div>
+        <div class="item-meta">
+          <span class="meta-tag high">RECEITA ALTA</span>
+          <span class="meta-tag manual">Deteccao dificil sem tecnologia</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas Tributarias (Acessorias)</div>
+        <div class="item-aka">Obrigacoes acessorias nao cumpridas</div>
+        <div class="item-desc">Nao emissao de NFS-e, declaracao fora do prazo, informacao incorreta, nao retencao de ISS, nao apresentacao de livros fiscais. Lancamento automatico pela plataforma.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag digital">100% automatizavel</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas de Publicidade Irregular</div>
+        <div class="item-aka">"Cidade Limpa" / Codigo de Posturas</div>
+        <div class="item-desc">Outdoors sem licenca, faixas irregulares, pichacao comercial, propaganda volante irregular, carro de som sem autorizacao. IA pode detectar via imagens.</div>
+        <div class="item-meta">
+          <span class="meta-tag medium">RECEITA MEDIA</span>
+          <span class="meta-tag digital">Deteccao por IA/imagem</span>
+        </div>
+      </div>
+
+      <div class="item-card fine">
+        <div class="item-name">Multas por Desperdicio de Agua</div>
+        <div class="item-aka">Legislacao municipal de racionamento</div>
+        <div class="item-desc">Lavar calcada com mangueira, vazamentos nao reparados, irrigacao em horario proibido. Aplicavel em periodos de estiagem/racionamento.</div>
+        <div class="item-meta">
+          <span class="meta-tag low">RECEITA BAIXA</span>
+          <span class="meta-tag manual">Sazonal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 6: DOCUMENTOS, CERTIDOES E EMOLUMENTOS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#128220;</span>
+      <h2 class="cat-title">6. Documentos, Certidoes e Emolumentos</h2>
+    </div>
+    <p class="cat-desc">Cada documento emitido pela prefeitura pode (e deve) gerar receita. Hoje a maioria e emitida gratuitamente ou por preco defasado. Volume altissimo, custo de digitalizacao baixo, experiencia do cidadao melhora drasticamente.</p>
+    <div class="cat-legal">Base legal: CTM + Tabela de Emolumentos Municipal + Lei 14.129/2021 (Governo Digital)</div>
+
+    <div class="items-grid">
+      <div class="item-card doc">
+        <div class="item-name">CND — Certidao Negativa de Debitos</div>
+        <div class="item-desc">Exigida para: venda de imovel, participacao em licitacao, financiamento bancario, alvara. Emissao instantanea se sem debito. R$ 15-50/unidade.</div>
+        <div class="item-meta"><span class="meta-tag vol">Altissimo volume</span><span class="meta-tag digital">Instantanea</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">CVV — Certidao de Valor Venal</div>
+        <div class="item-desc">Necessaria para financiamento, inventario, doacao. Mostra valor venal do imovel. R$ 20-80/unidade.</div>
+        <div class="item-meta"><span class="meta-tag vol">Alto volume</span><span class="meta-tag digital">Automatica</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">CUO — Certidao de Uso e Ocupacao do Solo</div>
+        <div class="item-desc">O que pode construir/operar naquele endereco. Essencial para novos negocios e projetos. R$ 30-100/unidade.</div>
+        <div class="item-meta"><span class="meta-tag vol">Volume medio</span><span class="meta-tag digital">Integracao com zoneamento GIS</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Certidao de Zoneamento</div>
+        <div class="item-desc">Zona urbana/rural, parametros urbanisticos (gabarito, recuos, taxa de ocupacao). R$ 20-60.</div>
+        <div class="item-meta"><span class="meta-tag vol">Volume medio</span><span class="meta-tag digital">GIS automatico</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Certidao de Numeracao Predial</div>
+        <div class="item-desc">Numero oficial do imovel. Necessaria para ligacao de agua/luz/gas, Correios. R$ 15-40.</div>
+        <div class="item-meta"><span class="meta-tag vol">Volume medio</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Certidao de Confrontantes</div>
+        <div class="item-desc">Lista de vizinhos do imovel. Exigida em processos de usucapiao, retificacao de area. R$ 20-50.</div>
+        <div class="item-meta"><span class="meta-tag vol">Volume baixo</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Certidao Narrativa / Historico do Imovel</div>
+        <div class="item-desc">Historico de proprietarios, alteracoes, desmembramentos. Usado em processos judiciais. R$ 30-80.</div>
+        <div class="item-meta"><span class="meta-tag vol">Volume baixo</span><span class="meta-tag high">Valor alto</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Habite-se / Auto de Conclusao de Obra</div>
+        <div class="item-desc">Autoriza a habitacao do imovel apos construcao/reforma. Obrigatorio para averbacao no RI. R$ 100-500+. Vincula: alvara de obra + AVCB + VISA.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag manual">Semanas de espera</span><span class="meta-tag digital">Totalmente digitalizavel</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Alvara de Funcionamento</div>
+        <div class="item-desc">Documento mais emitido. Renovacao anual. R$ 100-2.000+ conforme atividade/area. Plataforma pode auto-renovar se sem pendencias.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag vol">Todas as empresas</span><span class="meta-tag digital">Auto-renovacao</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Alvara de Construcao</div>
+        <div class="item-desc">Autoriza obra. R$ 5-20/m2. Obra de 200m2 = R$ 1.000-4.000. Upload de projeto digital, aprovacao online.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag manual">Processo longo</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Licenca de Publicidade (emissao)</div>
+        <div class="item-desc">Autorizacao para instalar placa/outdoor/luminoso. R$ 50-500/m2/ano. Renovacao anual.</div>
+        <div class="item-meta"><span class="meta-tag medium">RECEITA MEDIA</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Licenca Sanitaria (VISA)</div>
+        <div class="item-desc">Obrigatoria para alimentacao, saude, beleza. R$ 80-500. Renovacao anual vinculada ao alvara.</div>
+        <div class="item-meta"><span class="meta-tag medium">RECEITA MEDIA</span><span class="meta-tag vol">Alto volume</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Licenca Ambiental (emissao)</div>
+        <div class="item-desc">LP + LI + LO para atividades de impacto. R$ 200-5.000 por etapa. Renovacao da LO periodica.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag manual">Processo complexo</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Autorizacao para Eventos</div>
+        <div class="item-desc">Autorizacao unificada (prefeitura + bombeiros + PM + VISA). R$ 100-5.000 conforme porte. Plataforma como "one stop shop".</div>
+        <div class="item-meta"><span class="meta-tag medium">RECEITA MEDIA</span><span class="meta-tag digital">Balcao unico digital</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Certidao de Divida Ativa (CDA)</div>
+        <div class="item-desc">Documento que formaliza a divida. Base para protesto e execucao fiscal. Emissao automatica pela plataforma.</div>
+        <div class="item-meta"><span class="meta-tag digital">Automatica</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">2a Via de Documentos/Guias</div>
+        <div class="item-desc">Reemissao de qualquer guia, carne, alvara. R$ 5-20/unidade. Volume altissimo — elimina fila no balcao.</div>
+        <div class="item-meta"><span class="meta-tag vol">Altissimo volume</span><span class="meta-tag digital">Self-service</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Carta de Anuencia / Nada Consta</div>
+        <div class="item-desc">Diversos: anuencia para subdivisao de lote, nada consta fiscal, nada consta ambiental. R$ 15-50.</div>
+        <div class="item-meta"><span class="meta-tag vol">Volume medio</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Guia de ITBI</div>
+        <div class="item-desc">Emissao da guia para transacao imobiliaria. Hoje leva 15-45 dias. Plataforma: calculo + emissao instantaneos. R$ 20-50 (taxa de emissao) + ITBI em si (2-3% do imovel).</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag manual">Gargalo critico</span><span class="meta-tag digital">Eliminavel</span></div>
+      </div>
+      <div class="item-card doc">
+        <div class="item-name">Copias e Reproducao de Documentos</div>
+        <div class="item-desc">Copias autenticadas de processos, plantas, projetos, atas. R$ 1-5/pagina. Self-service digital (PDF assinado).</div>
+        <div class="item-meta"><span class="meta-tag low">RECEITA BAIXA</span><span class="meta-tag digital">PDF assinado</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 7: RECEITAS PATRIMONIAIS E DIVERSAS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#127974;</span>
+      <h2 class="cat-title">7. Receitas Patrimoniais e Diversas</h2>
+    </div>
+    <p class="cat-desc">Receitas nao-tributarias que a prefeitura pode arrecadar digitalmente. Frequentemente esquecidas ou geridas informalmente.</p>
+
+    <div class="items-grid">
+      <div class="item-card revenue">
+        <div class="item-name">Alugueis de Imoveis Publicos</div>
+        <div class="item-desc">Predios, terrenos, saloes, quadras alugados a terceiros. Plataforma: cobranca automatica, boleto/PIX mensal, controle de contratos, reajuste automatico (IGPM/IPCA).</div>
+        <div class="item-meta"><span class="meta-tag medium">RECEITA MEDIA</span><span class="meta-tag digital">Cobranca recorrente</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Concessoes e Permissoes</div>
+        <div class="item-desc">Estacionamentos, lanchonetes em parques, espacos comerciais em terminais. Outorga fixa + variavel sobre faturamento. Gestao contratual digital.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag digital">Dashboard de concessoes</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Foros e Laudemios</div>
+        <div class="item-aka">Terrenos de marinha / terrenos enfiteuticos municipais</div>
+        <div class="item-desc">Foro anual (0.6% do valor do terreno) + laudemio na transferencia (2.5-5%). Receita significativa em cidades litoraneas ou com patrimonio fundiario historico.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA (cidades litoraneas)</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Tarifas de Agua e Esgoto</div>
+        <div class="item-aka">Se servico operado pelo municipio (nao concessionaria)</div>
+        <div class="item-desc">Municipios com SAAE ou servico municipal proprio. Faturamento, leitura, cobranca, corte. Plataforma pode ser o sistema de billing completo.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTISSIMA</span><span class="meta-tag vol">Todos os imoveis</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Receita de Leiloes Publicos</div>
+        <div class="item-desc">Veiculos e bens inservíveis, imoveis em hasta publica. Plataforma pode integrar leilao online com pagamento imediato via PIX.</div>
+        <div class="item-meta"><span class="meta-tag medium">RECEITA VARIAVEL</span><span class="meta-tag digital">Leilao online</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Rendimentos Financeiros</div>
+        <div class="item-desc">Aplicacao de recursos em caixa. Plataforma pode: dashboard de tesouraria, alertas de vencimento de CDB/LCA, otimizacao de aplicacoes.</div>
+        <div class="item-meta"><span class="meta-tag medium">RECEITA MEDIA</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Precos Publicos de Espacos</div>
+        <div class="item-desc">Uso de ginasios, centros culturais, saloes comunitarios, parques para eventos. Reserva + pagamento online.</div>
+        <div class="item-meta"><span class="meta-tag low">RECEITA BAIXA</span><span class="meta-tag digital">Reserva online</span></div>
+      </div>
+      <div class="item-card revenue">
+        <div class="item-name">Ressarcimentos e Indenizacoes</div>
+        <div class="item-desc">Danos ao patrimonio publico: postes, calcadas, sinalizacao, jardins. Cobranca digital com laudo e guia automatica.</div>
+        <div class="item-meta"><span class="meta-tag low">RECEITA BAIXA</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CATEGORIA 8: DIVIDA ATIVA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#128176;</span>
+      <h2 class="cat-title">8. Divida Ativa — O Tesouro Enterrado</h2>
+    </div>
+    <p class="cat-desc">Todos os tributos acima, quando nao pagos, viram divida ativa. O estoque acumulado de divida ativa na RMC e estimado em R$ 2-5 BILHOES. Recuperar 10% disso = R$ 200-500M. A plataforma e a chave.</p>
+
+    <div class="items-grid">
+      <div class="item-card debt">
+        <div class="item-name">Cobranca Administrativa Automatizada</div>
+        <div class="item-desc">Notificacao progressiva: lembrete → aviso formal → ameaca de protesto. Taxa de conversao: 30-40% com cobranca ativa vs 5-8% passiva.</div>
+        <div class="item-meta"><span class="meta-tag high">IMPACTO ALTISSIMO</span><span class="meta-tag digital">100% automatizavel</span></div>
+      </div>
+      <div class="item-card debt">
+        <div class="item-name">Protesto Extrajudicial (CRA)</div>
+        <div class="item-desc">Envio automatico de CDA para cartorio de protesto. Custo: R$ 0 para prefeitura (devedor paga custas). Taxa de pagamento pos-protesto: 50-70%. Receita limpa.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTISSIMA</span><span class="meta-tag digital">Integracao com CRA digital</span></div>
+      </div>
+      <div class="item-card debt">
+        <div class="item-name">Parcelamento de Divida Online</div>
+        <div class="item-desc">Sem ir ao balcao. Simulador + assinatura digital. Programas especiais (REFIS/PPI) com adesao 100% digital. Historicamente, programas de parcelamento recuperam 15-25% do estoque.</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag digital">Self-service</span></div>
+      </div>
+      <div class="item-card debt">
+        <div class="item-name">Execucao Fiscal Digital (PJe)</div>
+        <div class="item-desc">Para dividas acima de R$ 5-20K. Integracao com PJe para peticao automatica. Calculo de custas, acompanhamento processual, penhora online (SISBAJUD, RENAJUD).</div>
+        <div class="item-meta"><span class="meta-tag high">RECEITA ALTA</span><span class="meta-tag manual">Complexidade juridica</span></div>
+      </div>
+      <div class="item-card debt">
+        <div class="item-name">Gestao de Prescricao</div>
+        <div class="item-desc">Dividas prescrevem em 5 anos. Sem sistema, municipios perdem milhoes por prescricao silenciosa. Plataforma alerta 6 meses antes e prioriza cobranca/ajuizamento.</div>
+        <div class="item-meta"><span class="meta-tag high">EVITA PERDA DE RECEITA</span><span class="meta-tag digital">Alerta automatico</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- TABELA CONSOLIDADA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#128202;</span>
+      <h2 class="cat-title">Consolidacao — Potencial de Receita por Categoria</h2>
+    </div>
+    <p class="cat-desc">Estimativa para um municipio de 200 mil habitantes. Valores anuais.</p>
+
+    <table class="totals-table">
+      <thead>
+        <tr>
+          <th>Categoria</th>
+          <th>Qtd Tipos</th>
+          <th>Receita Atual Estimada</th>
+          <th>Potencial com ARRECADA.GOV</th>
+          <th>Ganho</th>
+          <th>Prioridade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cat-col">Impostos (IPTU, ISS, ITBI)</td>
+          <td>3</td>
+          <td>R$ 180M</td>
+          <td class="val">R$ 210-230M</td>
+          <td class="val">+R$ 30-50M</td>
+          <td><span class="meta-tag high">P0 — CRITICO</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Taxas de Poder de Policia</td>
+          <td>15</td>
+          <td>R$ 8M</td>
+          <td class="val">R$ 15-22M</td>
+          <td class="val">+R$ 7-14M</td>
+          <td><span class="meta-tag high">P1 — ALTO</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Taxas de Servico Publico</td>
+          <td>7</td>
+          <td>R$ 12M</td>
+          <td class="val">R$ 15-18M</td>
+          <td class="val">+R$ 3-6M</td>
+          <td><span class="meta-tag medium">P2 — MEDIO</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Contribuicoes</td>
+          <td>5</td>
+          <td>R$ 15M</td>
+          <td class="val">R$ 22-30M</td>
+          <td class="val">+R$ 7-15M</td>
+          <td><span class="meta-tag high">P1 — ALTO</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Multas e Penalidades</td>
+          <td>18</td>
+          <td>R$ 5M</td>
+          <td class="val">R$ 12-18M</td>
+          <td class="val">+R$ 7-13M</td>
+          <td><span class="meta-tag medium">P2 — MEDIO</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Documentos e Certidoes</td>
+          <td>29</td>
+          <td>R$ 2M</td>
+          <td class="val">R$ 5-8M</td>
+          <td class="val">+R$ 3-6M</td>
+          <td><span class="meta-tag medium">P2 — MEDIO</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Receitas Patrimoniais</td>
+          <td>8</td>
+          <td>R$ 3M</td>
+          <td class="val">R$ 5-8M</td>
+          <td class="val">+R$ 2-5M</td>
+          <td><span class="meta-tag low">P3 — COMPLEMENTAR</span></td>
+        </tr>
+        <tr>
+          <td class="cat-col">Divida Ativa (recuperacao)</td>
+          <td>5 mecanismos</td>
+          <td>R$ 5M/ano</td>
+          <td class="val">R$ 25-40M/ano</td>
+          <td class="val">+R$ 20-35M</td>
+          <td><span class="meta-tag high">P0 — CRITICO</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><strong>TOTAL</strong></td>
+          <td><strong>87+</strong></td>
+          <td><strong>R$ 230M</strong></td>
+          <td class="val"><strong>R$ 309-374M</strong></td>
+          <td class="val"><strong>+R$ 79-144M/ano</strong></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- PRIORIDADE DE IMPLEMENTACAO -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="category">
+    <div class="cat-header">
+      <span class="cat-icon">&#127919;</span>
+      <h2 class="cat-title">Prioridade de Implementacao</h2>
+    </div>
+    <p class="cat-desc">Nem tudo entra no MVP. A estrategia e implementar por impacto de receita vs complexidade.</p>
+
+    <div class="matrix">
+      <div class="matrix-card" style="border-color: var(--success);">
+        <h3 style="color: var(--success);">Wave 1 — MVP (Meses 4-6): Quick Wins</h3>
+        <ol>
+          <li><strong>IPTU</strong> (consulta + pagamento PIX/boleto + cota unica)</li>
+          <li><strong>ISS</strong> (guia mensal + integracao NFS-e basica)</li>
+          <li><strong>CND</strong> (certidao negativa instantanea)</li>
+          <li><strong>Taxa de Lixo</strong> (lancamento junto ao IPTU)</li>
+          <li><strong>2a via de guias</strong> (todas, self-service)</li>
+          <li><strong>Divida Ativa</strong> (consulta + parcelamento online basico)</li>
+        </ol>
+      </div>
+      <div class="matrix-card" style="border-color: var(--gold);">
+        <h3 style="color: var(--gold);">Wave 2 — Expansao (Meses 7-9): Alto Impacto</h3>
+        <ol>
+          <li><strong>ITBI digital</strong> (emissao instantanea — hoje leva semanas)</li>
+          <li><strong>Alvara de Funcionamento</strong> (emissao + renovacao online)</li>
+          <li><strong>Protesto automatizado</strong> (CRA — custo zero, receita alta)</li>
+          <li><strong>Taxa de Vigilancia Sanitaria</strong> (vinculada ao alvara)</li>
+          <li><strong>Zona Azul</strong> (estacionamento digital via app)</li>
+          <li><strong>Certidao de Valor Venal + Uso e Ocupacao</strong></li>
+          <li><strong>Multas de transito</strong> (se municipio for agente)</li>
+        </ol>
+      </div>
+      <div class="matrix-card" style="border-color: var(--purple);">
+        <h3 style="color: var(--purple);">Wave 3 — Inteligencia (Meses 10-12): IA + Fiscalizacao</h3>
+        <ol>
+          <li><strong>Alvara de Construcao + Habite-se</strong> (workflow digital)</li>
+          <li><strong>Contribuicao de Melhoria</strong> (receita nova — 95% nao cobram)</li>
+          <li><strong>Outorga Onerosa</strong> (simulador + cobranca vinculada ao alvara)</li>
+          <li><strong>Publicidade</strong> (licenca + fiscalizacao por IA/imagem)</li>
+          <li><strong>Ocupacao de Solo/Subsolo</strong> (torres telecom, fibra optica)</li>
+          <li><strong>Cruzamento ISS vs NFS-e</strong> (deteccao de sonegacao)</li>
+          <li><strong>Score de inadimplencia</strong> (ML para cobranca segmentada)</li>
+        </ol>
+      </div>
+      <div class="matrix-card" style="border-color: var(--pink);">
+        <h3 style="color: var(--pink);">Wave 4 — Ecossistema (Meses 13-18): Plataforma Completa</h3>
+        <ol>
+          <li><strong>Licenca Ambiental</strong> (LP + LI + LO digital)</li>
+          <li><strong>Cemiterio</strong> (concessao + manutencao online)</li>
+          <li><strong>Mercados e Feiras</strong> (box + bancas mensal)</li>
+          <li><strong>Concessoes e Alugueis</strong> (cobranca recorrente)</li>
+          <li><strong>Foros e Laudemios</strong> (cidades litoraneas)</li>
+          <li><strong>Leiloes publicos online</strong></li>
+          <li><strong>Todas as multas restantes</strong> (posturas, ambiental, edilicia)</li>
+          <li><strong>Agua e esgoto</strong> (se servico municipal)</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>ARRECADA.GOV — Inventario de Receitas Municipais | BARDA Digital Agency | D.A.R.I.O. Orchestrator v1.6 | Abril 2026</p>
+  <p style="margin-top: 0.5rem;">87+ tipos de receita mapeados | 8 categorias | 4 waves de implementacao | Potencial: +R$ 79-144M/ano por municipio medio</p>
+</footer>
+
+</body>
+</html>
